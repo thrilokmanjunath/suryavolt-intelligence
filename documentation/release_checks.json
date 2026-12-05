@@ -1,0 +1,12 @@
+{
+ "_note": "Results of the release checks, copied from the runs recorded in documentation/release_report.md. The deck reads these; update them by re-running the checks.",
+ "parity_scenarios": 644,
+ "parity_disagreements": 0,
+ "python_tests_passed": 53,
+ "python_tests_failed": 0,
+ "frontend_tests_passed": 11,
+ "frontend_tests_failed": 0,
+ "live_browser_checks_passed": 39,
+ "live_browser_checks_total": 39,
+ "fleet_units_without_an_answer": 0
+}

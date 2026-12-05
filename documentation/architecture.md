@@ -68,4 +68,4 @@ flowchart LR
 
 - Vercel, static deployment, with security headers in `deployment/vercel.json`: CSP, nosniff, frame-deny and permissions policy.
 - The bundle carries only area-level location data and daily aggregates.
-- The offline fallback is `exports/suryavolt-advisor.html`, a single file that runs from disk.
+- The offline fallback is `exports/Suryavolt_Intelligence_offline_advisor.html`, a single file that runs from disk.

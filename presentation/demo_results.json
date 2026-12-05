@@ -1,5 +1,5 @@
 {
- "engine_version": "2.0.0",
+ "engine_version": "2.1.0",
  "demos": [
   {
    "id": "SV-0030",
@@ -110,11 +110,12 @@
      "outage_shutdown_share": 0.037037037037037035,
      "soc_at_outage_median": 19.100000381469727,
      "soc_at_outage_p10": 15.899999618530273,
-     "pv_kwh_month": 308.4
+     "pv_kwh_month": 308.4,
+     "solar_fault": false
     }
    },
    "result": {
-    "engine_version": "2.0.0",
+    "engine_version": "2.1.0",
     "valid": true,
     "errors": [],
     "warnings": [],
@@ -133,12 +134,14 @@
       "monthly_change": 0,
       "purpose": "none",
       "payback_months": null,
-      "cost_5y": 246393,
-      "cost_10y": 590786,
+      "cost_5y": 203869,
+      "cost_10y": 396553,
       "replacement_10y": 98000,
       "extra_10y_vs_nothing": 0,
       "backup_hours": 0.3,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 18,
+      "backup_minutes_worst": 15,
       "outage_coverage": 0.79,
       "power_ok": false,
       "backup_ok": false,
@@ -167,9 +170,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -218,12 +227,14 @@
       "monthly_change": 0,
       "purpose": "reliability",
       "payback_months": null,
-      "cost_5y": 246993,
-      "cost_10y": 591386,
+      "cost_5y": 204469,
+      "cost_10y": 397153,
       "replacement_10y": 98000,
       "extra_10y_vs_nothing": 600,
       "backup_hours": 0.3,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 18,
+      "backup_minutes_worst": 15,
       "outage_coverage": 0.79,
       "power_ok": true,
       "backup_ok": false,
@@ -254,9 +265,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -276,8 +293,8 @@
      {
       "id": "fix-settings-loads",
       "kind": "fix",
-      "title": "Settings visit: grid top-up and move heavy appliances off backup",
-      "summary": "Your battery holds about 19% when cuts start. Hybrids that let the grid top up hold about 27%.",
+      "title": "Settings visit: keep a backup reserve and move heavy appliances off backup",
+      "summary": "Your battery holds about 19% when cuts start because it runs the house every evening. A 50% backup reserve keeps that much for cuts.",
       "items": [
        {
         "sku": "SVC-CONFIG",
@@ -288,9 +305,9 @@
       ],
       "compatibility": [
        {
-        "label": "Charger setting allows grid charging",
+        "label": "Backup reserve set on the inverter",
         "ok": true,
-        "note": "now solar_only"
+        "note": "50%; technician confirms the model supports it"
        },
        {
         "label": "Must-run load fits the inverter",
@@ -304,23 +321,26 @@
       "monthly_change": 0,
       "purpose": "reliability",
       "payback_months": null,
-      "cost_5y": 246993,
-      "cost_10y": 591386,
+      "cost_5y": 204469,
+      "cost_10y": 397153,
       "replacement_10y": 98000,
       "extra_10y_vs_nothing": 600,
-      "backup_hours": 0.4,
-      "backup_hours_worst": 0.3,
-      "outage_coverage": 0.891,
+      "backup_hours": 0.8,
+      "backup_hours_worst": null,
+      "backup_minutes": 48,
+      "backup_minutes_worst": null,
+      "outage_coverage": 0.978,
       "power_ok": true,
-      "backup_ok": false,
+      "backup_ok": true,
       "budget_ok": true,
-      "meets_needs": false,
+      "meets_needs": true,
       "needs_subsidy": false,
       "review_flags": [
-       "Technician to confirm the setting on site; peer charge levels are from other homes"
+       "Technician to confirm the inverter supports a backup reserve and set it on site"
       ],
       "notes": [
-       "Less solar is stored for the evening, so the bill may rise slightly."
+       "The battery covers less of the evening, so the bill may rise slightly.",
+       "Assumes cuts are not back to back: a second cut before the grid recharges the battery starts lower."
       ],
       "breakdown": [
        {
@@ -342,9 +362,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -355,9 +381,9 @@
        },
        {
         "label": "Charge at outage start (typical)",
-        "value": 27,
+        "value": 50,
         "unit": "%",
-        "kind": "OBSERVED"
+        "kind": "ASSUMED"
        },
        {
         "label": "Solar used at home",
@@ -366,8 +392,8 @@
         "kind": "CALCULATED"
        },
        {
-        "label": "Charge at outage start on peer hybrids",
-        "value": 27,
+        "label": "Charge at cut start, homes that let the grid charge but keep no reserve",
+        "value": 20,
         "unit": "%",
         "kind": "OBSERVED"
        }
@@ -376,14 +402,20 @@
      {
       "id": "battery-BAT-LFP-48-50-1",
       "kind": "battery",
-      "title": "Add a 2.43 kWh battery module",
-      "summary": "More backup and less wasted solar.",
+      "title": "Add a 2.43 kWh battery module, keep a backup reserve and move heavy appliances off backup",
+      "summary": "More battery, with a 50% reserve kept for cuts instead of running the house every evening.",
       "items": [
        {
         "sku": "BAT-LFP-48-50",
         "name": "LithiumCore 48V 50Ah (LFP)",
         "qty": 1,
         "unit_price": 54000
+       },
+       {
+        "sku": "SVC-CONFIG",
+        "name": "Installer visit: settings audit and re-configuration",
+        "qty": 1,
+        "unit_price": 600
        }
       ],
       "compatibility": [
@@ -396,30 +428,45 @@
         "label": "Same battery chemistry",
         "ok": true,
         "note": "LFP with BMS"
+       },
+       {
+        "label": "Backup reserve set on the inverter",
+        "ok": true,
+        "note": "50%; set during installation"
+       },
+       {
+        "label": "Must-run load fits the inverter",
+        "ok": true,
+        "note": "2500 W of 3000 W"
        }
       ],
-      "upfront": 54000,
+      "upfront": 54600,
       "install_known": false,
       "monthly_bill": 4107,
       "monthly_change": 0,
       "purpose": "reliability",
       "payback_months": null,
-      "cost_5y": 300393,
-      "cost_10y": 644786,
+      "cost_5y": 258469,
+      "cost_10y": 451153,
       "replacement_10y": 98000,
-      "extra_10y_vs_nothing": 54000,
-      "backup_hours": 0.5,
-      "backup_hours_worst": 0.4,
-      "outage_coverage": 0.891,
-      "power_ok": false,
-      "backup_ok": false,
+      "extra_10y_vs_nothing": 54600,
+      "backup_hours": 1.2,
+      "backup_hours_worst": null,
+      "backup_minutes": 74,
+      "backup_minutes_worst": null,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
       "budget_ok": true,
-      "meets_needs": false,
+      "meets_needs": true,
       "needs_subsidy": false,
       "review_flags": [
-       "Technician to confirm the new module pairs with the existing BMS"
+       "Technician to confirm the new module pairs with the existing BMS",
+       "Technician sets the backup reserve during installation"
       ],
-      "notes": [],
+      "notes": [
+       "Assumes cuts are not back to back: a second cut before the grid recharges the battery starts lower."
+      ],
       "breakdown": [
        {
         "label": "Bill today",
@@ -435,7 +482,7 @@
        },
        {
         "label": "Hardware at catalogue price",
-        "value": 54000,
+        "value": 54600,
         "unit": "Rs",
         "kind": "EXTERNAL"
        },
@@ -446,9 +493,15 @@
         "kind": "ASSUMED"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -459,9 +512,9 @@
        },
        {
         "label": "Charge at outage start (typical)",
-        "value": 19,
+        "value": 50,
         "unit": "%",
-        "kind": "OBSERVED"
+        "kind": "ASSUMED"
        },
        {
         "label": "Solar used at home",
@@ -474,14 +527,20 @@
      {
       "id": "battery-BAT-LFP-48-100-1",
       "kind": "battery",
-      "title": "Add a 4.86 kWh battery module",
-      "summary": "More backup and less wasted solar.",
+      "title": "Add a 4.86 kWh battery module, keep a backup reserve and move heavy appliances off backup",
+      "summary": "More battery, with a 50% reserve kept for cuts instead of running the house every evening.",
       "items": [
        {
         "sku": "BAT-LFP-48-100",
         "name": "LithiumCore 48V 100Ah (LFP)",
         "qty": 1,
         "unit_price": 98000
+       },
+       {
+        "sku": "SVC-CONFIG",
+        "name": "Installer visit: settings audit and re-configuration",
+        "qty": 1,
+        "unit_price": 600
        }
       ],
       "compatibility": [
@@ -494,30 +553,45 @@
         "label": "Same battery chemistry",
         "ok": true,
         "note": "LFP with BMS"
+       },
+       {
+        "label": "Backup reserve set on the inverter",
+        "ok": true,
+        "note": "50%; set during installation"
+       },
+       {
+        "label": "Must-run load fits the inverter",
+        "ok": true,
+        "note": "2500 W of 3000 W"
        }
       ],
-      "upfront": 98000,
+      "upfront": 98600,
       "install_known": false,
       "monthly_bill": 4107,
       "monthly_change": 0,
       "purpose": "reliability",
       "payback_months": null,
-      "cost_5y": 344393,
-      "cost_10y": 688786,
+      "cost_5y": 302469,
+      "cost_10y": 495153,
       "replacement_10y": 98000,
-      "extra_10y_vs_nothing": 98000,
-      "backup_hours": 0.6,
-      "backup_hours_worst": 0.5,
-      "outage_coverage": 0.933,
-      "power_ok": false,
+      "extra_10y_vs_nothing": 98600,
+      "backup_hours": 1.7,
+      "backup_hours_worst": null,
+      "backup_minutes": 101,
+      "backup_minutes_worst": null,
+      "outage_coverage": 1,
+      "power_ok": true,
       "backup_ok": true,
       "budget_ok": false,
-      "meets_needs": false,
+      "meets_needs": true,
       "needs_subsidy": false,
       "review_flags": [
-       "Technician to confirm the new module pairs with the existing BMS"
+       "Technician to confirm the new module pairs with the existing BMS",
+       "Technician sets the backup reserve during installation"
       ],
-      "notes": [],
+      "notes": [
+       "Assumes cuts are not back to back: a second cut before the grid recharges the battery starts lower."
+      ],
       "breakdown": [
        {
         "label": "Bill today",
@@ -533,7 +607,7 @@
        },
        {
         "label": "Hardware at catalogue price",
-        "value": 98000,
+        "value": 98600,
         "unit": "Rs",
         "kind": "EXTERNAL"
        },
@@ -544,9 +618,15 @@
         "kind": "ASSUMED"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -557,9 +637,9 @@
        },
        {
         "label": "Charge at outage start (typical)",
-        "value": 19,
+        "value": 50,
         "unit": "%",
-        "kind": "OBSERVED"
+        "kind": "ASSUMED"
        },
        {
         "label": "Solar used at home",
@@ -606,12 +686,14 @@
       "monthly_change": -797,
       "purpose": "savings",
       "payback_months": 105.4,
-      "cost_5y": 282582,
-      "cost_10y": 579164,
+      "cost_5y": 248310,
+      "cost_10y": 414070,
       "replacement_10y": 98000,
-      "extra_10y_vs_nothing": -11622,
+      "extra_10y_vs_nothing": 17517,
       "backup_hours": 0.3,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 18,
+      "backup_minutes_worst": 15,
       "outage_coverage": 0.79,
       "power_ok": false,
       "backup_ok": false,
@@ -642,9 +724,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -716,12 +804,14 @@
       "monthly_change": -797,
       "purpose": "savings",
       "payback_months": 67.8,
-      "cost_5y": 252582,
-      "cost_10y": 549164,
+      "cost_5y": 218310,
+      "cost_10y": 384070,
       "replacement_10y": 98000,
-      "extra_10y_vs_nothing": -41622,
+      "extra_10y_vs_nothing": -12483,
       "backup_hours": 0.3,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 18,
+      "backup_minutes_worst": 15,
       "outage_coverage": 0.79,
       "power_ok": false,
       "backup_ok": false,
@@ -760,9 +850,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -834,12 +930,14 @@
       "monthly_change": -1594,
       "purpose": "savings",
       "payback_months": 79.1,
-      "cost_5y": 276771,
-      "cost_10y": 525542,
+      "cost_5y": 250750,
+      "cost_10y": 389587,
       "replacement_10y": 98000,
-      "extra_10y_vs_nothing": -65244,
+      "extra_10y_vs_nothing": -6966,
       "backup_hours": 0.3,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 18,
+      "backup_minutes_worst": 15,
       "outage_coverage": 0.79,
       "power_ok": false,
       "backup_ok": false,
@@ -870,9 +968,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -944,12 +1048,14 @@
       "monthly_change": -1594,
       "purpose": "savings",
       "payback_months": 41.4,
-      "cost_5y": 216771,
-      "cost_10y": 465542,
+      "cost_5y": 190750,
+      "cost_10y": 329587,
       "replacement_10y": 98000,
-      "extra_10y_vs_nothing": -125244,
+      "extra_10y_vs_nothing": -66966,
       "backup_hours": 0.3,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 18,
+      "backup_minutes_worst": 15,
       "outage_coverage": 0.79,
       "power_ok": false,
       "backup_ok": false,
@@ -988,9 +1094,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -1062,12 +1174,14 @@
       "monthly_change": -2391,
       "purpose": "savings",
       "payback_months": 70.3,
-      "cost_5y": 270960,
-      "cost_10y": 471920,
+      "cost_5y": 253191,
+      "cost_10y": 365103,
       "replacement_10y": 98000,
-      "extra_10y_vs_nothing": -118866,
+      "extra_10y_vs_nothing": -31450,
       "backup_hours": 0.3,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 18,
+      "backup_minutes_worst": 15,
       "outage_coverage": 0.79,
       "power_ok": false,
       "backup_ok": false,
@@ -1098,9 +1212,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -1172,12 +1292,14 @@
       "monthly_change": -2391,
       "purpose": "savings",
       "payback_months": 37.6,
-      "cost_5y": 192960,
-      "cost_10y": 393920,
+      "cost_5y": 175191,
+      "cost_10y": 287103,
       "replacement_10y": 98000,
-      "extra_10y_vs_nothing": -196866,
+      "extra_10y_vs_nothing": -109450,
       "backup_hours": 0.3,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 18,
+      "backup_minutes_worst": 15,
       "outage_coverage": 0.79,
       "power_ok": false,
       "backup_ok": false,
@@ -1216,9 +1338,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -1279,12 +1407,14 @@
       "monthly_change": -772,
       "purpose": "savings",
       "payback_months": 54.4,
-      "cost_5y": 242082,
-      "cost_10y": 540164,
+      "cost_5y": 207551,
+      "cost_10y": 374155,
       "replacement_10y": 98000,
-      "extra_10y_vs_nothing": -50622,
+      "extra_10y_vs_nothing": -22398,
       "backup_hours": 0.3,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 18,
+      "backup_minutes_worst": 15,
       "outage_coverage": 0.79,
       "power_ok": false,
       "backup_ok": false,
@@ -1313,9 +1443,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 98000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -1341,14 +1477,17 @@
     ],
     "shortlist": [
      "nothing",
-     "expand-1",
-     "fix-loads",
-     "battery-BAT-LFP-48-50-1"
+     "fix-settings-loads",
+     "battery-BAT-LFP-48-50-1",
+     "expand-1"
     ],
-    "recommended_id": null,
-    "headline": "Nothing fits both your must-run load and your budget.",
+    "recommended_id": "fix-settings-loads",
+    "headline": "Settings visit: keep a backup reserve and move heavy appliances off backup",
     "reasons": [
-     "No catalogue option carries this must-run load for the backup time needed. Reduce the must-run list or the backup time."
+     "Your current setup trips: measured peak 4111 W is above its 3000 W rating.",
+     "Your battery typically holds only 19% when a cut starts, so it lasts about 0.3 h; cuts here need 30 minutes.",
+     "Costs Rs 600 more over 10 years than doing nothing (in today's money): this buys reliability, not savings.",
+     "Keeps 2500 W on for about 0.8 h, covering 98% of cuts in Koramangala."
     ]
    }
   },
@@ -1468,11 +1607,12 @@
      "outage_shutdown_share": 0.14847161572052403,
      "soc_at_outage_median": 64.19999694824219,
      "soc_at_outage_p10": 16.979999923706053,
-     "pv_kwh_month": 210.4
+     "pv_kwh_month": 210.4,
+     "solar_fault": false
     }
    },
    "result": {
-    "engine_version": "2.0.0",
+    "engine_version": "2.1.0",
     "valid": true,
     "errors": [],
     "warnings": [],
@@ -1491,12 +1631,14 @@
       "monthly_change": 0,
       "purpose": "none",
       "payback_months": null,
-      "cost_5y": 106623,
-      "cost_10y": 267246,
+      "cost_5y": 88221,
+      "cost_10y": 179006,
       "replacement_10y": 54000,
       "extra_10y_vs_nothing": 0,
       "backup_hours": 1,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 61,
+      "backup_minutes_worst": 16,
       "outage_coverage": 0.908,
       "power_ok": true,
       "backup_ok": false,
@@ -1527,9 +1669,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 54000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -1583,12 +1731,14 @@
       "monthly_change": -412,
       "purpose": "both",
       "payback_months": null,
-      "cost_5y": 135875,
-      "cost_10y": 271750,
+      "cost_5y": 121745,
+      "cost_10y": 198592,
       "replacement_10y": 54000,
-      "extra_10y_vs_nothing": 4504,
+      "extra_10y_vs_nothing": 19586,
       "backup_hours": 2.2,
       "backup_hours_worst": 0.6,
+      "backup_minutes": 131,
+      "backup_minutes_worst": 35,
       "outage_coverage": 0.985,
       "power_ok": true,
       "backup_ok": true,
@@ -1625,9 +1775,15 @@
         "kind": "ASSUMED"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 54000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -1681,12 +1837,14 @@
       "monthly_change": -825,
       "purpose": "both",
       "payback_months": null,
-      "cost_5y": 155127,
-      "cost_10y": 266254,
+      "cost_5y": 145268,
+      "cost_10y": 208179,
       "replacement_10y": 54000,
-      "extra_10y_vs_nothing": -992,
+      "extra_10y_vs_nothing": 29173,
       "backup_hours": 3.4,
       "backup_hours_worst": 0.9,
+      "backup_minutes": 202,
+      "backup_minutes_worst": 53,
       "outage_coverage": 0.992,
       "power_ok": true,
       "backup_ok": true,
@@ -1723,9 +1881,15 @@
         "kind": "ASSUMED"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 54000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -1785,12 +1949,14 @@
       "monthly_change": -797,
       "purpose": "savings",
       "payback_months": 105.4,
-      "cost_5y": 142812,
-      "cost_10y": 255624,
+      "cost_5y": 132662,
+      "cost_10y": 196522,
       "replacement_10y": 54000,
-      "extra_10y_vs_nothing": -11622,
+      "extra_10y_vs_nothing": 17516,
       "backup_hours": 1,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 61,
+      "backup_minutes_worst": 16,
       "outage_coverage": 0.908,
       "power_ok": true,
       "backup_ok": false,
@@ -1822,9 +1988,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 54000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -1896,12 +2068,14 @@
       "monthly_change": -797,
       "purpose": "savings",
       "payback_months": 67.8,
-      "cost_5y": 112812,
-      "cost_10y": 225624,
+      "cost_5y": 102662,
+      "cost_10y": 166522,
       "replacement_10y": 54000,
-      "extra_10y_vs_nothing": -41622,
+      "extra_10y_vs_nothing": -12484,
       "backup_hours": 1,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 61,
+      "backup_minutes_worst": 16,
       "outage_coverage": 0.908,
       "power_ok": true,
       "backup_ok": false,
@@ -1941,9 +2115,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 54000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -2015,12 +2195,14 @@
       "monthly_change": -1401,
       "purpose": "savings",
       "payback_months": 89.9,
-      "cost_5y": 148544,
-      "cost_10y": 225087,
+      "cost_5y": 144653,
+      "cost_10y": 188090,
       "replacement_10y": 54000,
-      "extra_10y_vs_nothing": -42159,
+      "extra_10y_vs_nothing": 9084,
       "backup_hours": 1,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 61,
+      "backup_minutes_worst": 16,
       "outage_coverage": 0.908,
       "power_ok": true,
       "backup_ok": false,
@@ -2052,9 +2234,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 54000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -2126,12 +2314,14 @@
       "monthly_change": -1270,
       "purpose": "savings",
       "payback_months": 52,
-      "cost_5y": 96407,
-      "cost_10y": 180814,
+      "cost_5y": 91159,
+      "cost_10y": 139024,
       "replacement_10y": 54000,
-      "extra_10y_vs_nothing": -86432,
+      "extra_10y_vs_nothing": -39982,
       "backup_hours": 1,
       "backup_hours_worst": 0.3,
+      "backup_minutes": 61,
+      "backup_minutes_worst": 16,
       "outage_coverage": 0.908,
       "power_ok": true,
       "backup_ok": false,
@@ -2171,9 +2361,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 54000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -2211,15 +2407,15 @@
     ],
     "shortlist": [
      "nothing",
-     "battery-BAT-LFP-48-100-1",
+     "battery-BAT-LFP-48-50-1",
      "solar-1"
     ],
-    "recommended_id": "battery-BAT-LFP-48-100-1",
-    "headline": "Add a 4.86 kWh battery module",
+    "recommended_id": "battery-BAT-LFP-48-50-1",
+    "headline": "Add a 2.43 kWh battery module",
     "reasons": [
      "15% of your measured cuts ended with the battery empty.",
-     "Over 10 years it costs Rs 992 less than keeping what you have.",
-     "Keeps 1200 W on for about 3.4 h, covering 99% of cuts in Whitefield."
+     "Costs Rs 19,586 more over 10 years than doing nothing (in today's money): this buys reliability, not savings.",
+     "Keeps 1200 W on for about 2.2 h, covering 99% of cuts in Whitefield."
     ]
    }
   },
@@ -2304,11 +2500,12 @@
      "outage_shutdown_share": 0,
      "soc_at_outage_median": 100,
      "soc_at_outage_p10": 100,
-     "pv_kwh_month": null
+     "pv_kwh_month": null,
+     "solar_fault": false
     }
    },
    "result": {
-    "engine_version": "2.0.0",
+    "engine_version": "2.1.0",
     "valid": true,
     "errors": [],
     "warnings": [],
@@ -2327,12 +2524,14 @@
       "monthly_change": 0,
       "purpose": "none",
       "payback_months": null,
-      "cost_5y": 58000,
-      "cost_10y": 174000,
+      "cost_5y": 52924,
+      "cost_10y": 120418,
       "replacement_10y": 174000,
       "extra_10y_vs_nothing": 0,
       "backup_hours": 13,
       "backup_hours_worst": 13,
+      "backup_minutes": 778,
+      "backup_minutes_worst": 778,
       "outage_coverage": 1,
       "power_ok": true,
       "backup_ok": true,
@@ -2363,9 +2562,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 174000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -2413,12 +2618,14 @@
       "monthly_change": 0,
       "purpose": "reliability",
       "payback_months": null,
-      "cost_5y": 148000,
-      "cost_10y": 222000,
+      "cost_5y": 128392,
+      "cost_10y": 168372,
       "replacement_10y": 148000,
-      "extra_10y_vs_nothing": 48000,
+      "extra_10y_vs_nothing": 47954,
       "backup_hours": 17.3,
       "backup_hours_worst": 17.3,
+      "backup_minutes": 1037,
+      "backup_minutes_worst": 1037,
       "outage_coverage": 1,
       "power_ok": true,
       "backup_ok": true,
@@ -2453,9 +2660,15 @@
         "kind": "ASSUMED"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 148000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -2504,12 +2717,14 @@
       "monthly_change": 0,
       "purpose": "savings",
       "payback_months": null,
-      "cost_5y": 30600,
-      "cost_10y": 42100,
+      "cost_5y": 27553,
+      "cost_10y": 33766,
       "replacement_10y": 23000,
-      "extra_10y_vs_nothing": -131900,
+      "extra_10y_vs_nothing": -86652,
       "backup_hours": 2.2,
       "backup_hours_worst": 2.2,
+      "backup_minutes": 130,
+      "backup_minutes_worst": 130,
       "outage_coverage": 1,
       "power_ok": true,
       "backup_ok": true,
@@ -2548,9 +2763,15 @@
         "kind": "ASSUMED"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 23000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -2564,6 +2785,130 @@
         "value": 100,
         "unit": "%",
         "kind": "ASSUMED"
+       }
+      ]
+     },
+     {
+      "id": "hybrid-HELIOS-1800-1",
+      "kind": "system",
+      "title": "Suryavolt Helios 1800 + 1 kWp solar + LFP battery",
+      "summary": "Solar and backup in one system. It cannot export, so savings are limited to what the home uses.",
+      "items": [
+       {
+        "sku": "HELIOS-1800",
+        "name": "Suryavolt Helios 1800",
+        "qty": 1,
+        "unit_price": 23500
+       },
+       {
+        "sku": "BAT-LFP-24-100",
+        "name": "LithiumCore 24V 100Ah (LFP)",
+        "qty": 1,
+        "unit_price": 52000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Panels within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 1500 Wp"
+       },
+       {
+        "label": "Battery voltage matches inverter",
+        "ok": true,
+        "note": "24 V"
+       }
+      ],
+      "upfront": 117500,
+      "install_known": false,
+      "monthly_bill": 0,
+      "monthly_change": 0,
+      "purpose": "both",
+      "payback_months": null,
+      "cost_5y": 117500,
+      "cost_10y": 117500,
+      "replacement_10y": 0,
+      "extra_10y_vs_nothing": -2918,
+      "backup_hours": 5.5,
+      "backup_hours_worst": null,
+      "backup_minutes": 328,
+      "backup_minutes_worst": null,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "Assumes the battery is full when a cut starts."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 117500,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years (as paid)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 2.43,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 117,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
        }
       ]
      },
@@ -2604,12 +2949,14 @@
       "monthly_change": -33,
       "purpose": "savings",
       "payback_months": 2559,
-      "cost_5y": 140030,
-      "cost_10y": 254061,
+      "cost_5y": 135295,
+      "cost_10y": 201679,
       "replacement_10y": 174000,
-      "extra_10y_vs_nothing": 80061,
+      "extra_10y_vs_nothing": 81261,
       "backup_hours": 13,
       "backup_hours_worst": 13,
+      "backup_minutes": 778,
+      "backup_minutes_worst": 778,
       "outage_coverage": 1,
       "power_ok": true,
       "backup_ok": true,
@@ -2642,9 +2989,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 174000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -2716,12 +3069,14 @@
       "monthly_change": -20,
       "purpose": "savings",
       "payback_months": 2760.8,
-      "cost_5y": 110826,
-      "cost_10y": 225653,
+      "cost_5y": 105953,
+      "cost_10y": 172786,
       "replacement_10y": 174000,
-      "extra_10y_vs_nothing": 51653,
+      "extra_10y_vs_nothing": 52368,
       "backup_hours": 13,
       "backup_hours_worst": 13,
+      "backup_minutes": 778,
+      "backup_minutes_worst": 778,
       "outage_coverage": 1,
       "power_ok": true,
       "backup_ok": true,
@@ -2761,9 +3116,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 174000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -2835,12 +3196,14 @@
       "monthly_change": -517,
       "purpose": "savings",
       "payback_months": 243.6,
-      "cost_5y": 152964,
-      "cost_10y": 237927,
+      "cost_5y": 153244,
+      "cost_10y": 203261,
       "replacement_10y": 174000,
-      "extra_10y_vs_nothing": 63927,
+      "extra_10y_vs_nothing": 82843,
       "backup_hours": 13,
       "backup_hours_worst": 13,
+      "backup_minutes": 778,
+      "backup_minutes_worst": 778,
       "outage_coverage": 1,
       "power_ok": true,
       "backup_ok": true,
@@ -2873,9 +3236,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 174000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -2947,12 +3316,14 @@
       "monthly_change": -308,
       "purpose": "savings",
       "payback_months": 214.1,
-      "cost_5y": 105507,
-      "cost_10y": 203014,
+      "cost_5y": 103623,
+      "cost_10y": 160703,
       "replacement_10y": 174000,
-      "extra_10y_vs_nothing": 29014,
+      "extra_10y_vs_nothing": 40285,
       "backup_hours": 13,
       "backup_hours_worst": 13,
+      "backup_minutes": 778,
+      "backup_minutes_worst": 778,
       "outage_coverage": 1,
       "power_ok": true,
       "backup_ok": true,
@@ -2992,9 +3363,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 174000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -3066,12 +3443,14 @@
       "monthly_change": -1002,
       "purpose": "savings",
       "payback_months": 167.7,
-      "cost_5y": 165897,
-      "cost_10y": 221794,
+      "cost_5y": 171194,
+      "cost_10y": 204843,
       "replacement_10y": 174000,
-      "extra_10y_vs_nothing": 47794,
+      "extra_10y_vs_nothing": 84425,
       "backup_hours": 13,
       "backup_hours_worst": 13,
+      "backup_minutes": 778,
+      "backup_minutes_worst": 778,
       "outage_coverage": 1,
       "power_ok": true,
       "backup_ok": true,
@@ -3104,9 +3483,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 174000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -3178,12 +3563,14 @@
       "monthly_change": -644,
       "purpose": "savings",
       "payback_months": 139.8,
-      "cost_5y": 109385,
-      "cost_10y": 186769,
+      "cost_5y": 110973,
+      "cost_10y": 156722,
       "replacement_10y": 174000,
-      "extra_10y_vs_nothing": 12769,
+      "extra_10y_vs_nothing": 36304,
       "backup_hours": 13,
       "backup_hours_worst": 13,
+      "backup_minutes": 778,
+      "backup_minutes_worst": 778,
       "outage_coverage": 1,
       "power_ok": true,
       "backup_ok": true,
@@ -3223,9 +3610,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 174000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -3264,14 +3657,14 @@
     "shortlist": [
      "nothing",
      "rightsize-ARIA-PRO-1000",
-     "solar-3",
+     "hybrid-HELIOS-1800-1",
      "battery-BAT-TUB-200-4"
     ],
     "recommended_id": "rightsize-ARIA-PRO-1000",
     "headline": "Right-size to Suryavolt Aria Pro 1000",
     "reasons": [
      "Your unit is rated 3000 W but your measured peak is 429 W; a smaller pure-sine unit carries it with headroom.",
-     "Over 10 years it costs Rs 1,31,900 less than keeping what you have.",
+     "Over 10 years it costs Rs 86,652 less than keeping what you have (in today's money).",
      "Keeps 400 W on for about 2.2 h, covering 100% of cuts in Indiranagar."
     ]
    }
@@ -3340,7 +3733,7 @@
     "measured": null
    },
    "result": {
-    "engine_version": "2.0.0",
+    "engine_version": "2.1.0",
     "valid": true,
     "errors": [],
     "warnings": [],
@@ -3359,12 +3752,14 @@
       "monthly_change": 0,
       "purpose": "none",
       "payback_months": null,
-      "cost_5y": 102420,
-      "cost_10y": 204840,
+      "cost_5y": 84744,
+      "cost_10y": 142419,
       "replacement_10y": 0,
       "extra_10y_vs_nothing": 0,
       "backup_hours": null,
       "backup_hours_worst": null,
+      "backup_minutes": null,
+      "backup_minutes_worst": null,
       "outage_coverage": null,
       "power_ok": false,
       "backup_ok": false,
@@ -3393,9 +3788,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 0,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        }
       ]
@@ -3442,12 +3843,14 @@
       "monthly_change": 0,
       "purpose": "reliability",
       "payback_months": null,
-      "cost_5y": 131620,
-      "cost_10y": 245540,
+      "cost_5y": 110897,
+      "cost_10y": 174785,
       "replacement_10y": 23000,
-      "extra_10y_vs_nothing": 40700,
+      "extra_10y_vs_nothing": 32366,
       "backup_hours": 1.4,
       "backup_hours_worst": null,
+      "backup_minutes": 86,
+      "backup_minutes_worst": null,
       "outage_coverage": 0.956,
       "power_ok": true,
       "backup_ok": true,
@@ -3484,9 +3887,15 @@
         "kind": "ASSUMED"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 23000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -3545,12 +3954,14 @@
       "monthly_change": 0,
       "purpose": "reliability",
       "payback_months": null,
-      "cost_5y": 133020,
-      "cost_10y": 246940,
+      "cost_5y": 112297,
+      "cost_10y": 176185,
       "replacement_10y": 23000,
-      "extra_10y_vs_nothing": 42100,
+      "extra_10y_vs_nothing": 33766,
       "backup_hours": 1.4,
       "backup_hours_worst": null,
+      "backup_minutes": 86,
+      "backup_minutes_worst": null,
       "outage_coverage": 0.956,
       "power_ok": true,
       "backup_ok": true,
@@ -3587,9 +3998,15 @@
         "kind": "ASSUMED"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 23000,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -3603,6 +4020,130 @@
         "value": 100,
         "unit": "%",
         "kind": "ASSUMED"
+       }
+      ]
+     },
+     {
+      "id": "hybrid-HELIOS-1800-1",
+      "kind": "system",
+      "title": "Suryavolt Helios 1800 + 1 kWp solar + LFP battery",
+      "summary": "Solar and backup in one system. It cannot export, so savings are limited to what the home uses.",
+      "items": [
+       {
+        "sku": "HELIOS-1800",
+        "name": "Suryavolt Helios 1800",
+        "qty": 1,
+        "unit_price": 23500
+       },
+       {
+        "sku": "BAT-LFP-24-100",
+        "name": "LithiumCore 24V 100Ah (LFP)",
+        "qty": 1,
+        "unit_price": 52000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Panels within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 1500 Wp"
+       },
+       {
+        "label": "Battery voltage matches inverter",
+        "ok": true,
+        "note": "24 V"
+       }
+      ],
+      "upfront": 117500,
+      "install_known": false,
+      "monthly_bill": 957,
+      "monthly_change": -750,
+      "purpose": "both",
+      "payback_months": null,
+      "cost_5y": 165012,
+      "cost_10y": 197349,
+      "replacement_10y": 0,
+      "extra_10y_vs_nothing": 54930,
+      "backup_hours": 3.6,
+      "backup_hours_worst": null,
+      "backup_minutes": 219,
+      "backup_minutes_worst": null,
+      "outage_coverage": 0.992,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "Assumes the battery is full when a cut starts."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 957,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 117500,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years (as paid)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 2.43,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 122,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
        }
       ]
      },
@@ -3643,12 +4184,14 @@
       "monthly_change": -797,
       "purpose": "savings",
       "payback_months": 105.4,
-      "cost_5y": 138609,
-      "cost_10y": 193218,
+      "cost_5y": 129184,
+      "cost_10y": 159936,
       "replacement_10y": 0,
-      "extra_10y_vs_nothing": -11622,
+      "extra_10y_vs_nothing": 17517,
       "backup_hours": null,
       "backup_hours_worst": null,
+      "backup_minutes": null,
+      "backup_minutes_worst": null,
       "outage_coverage": null,
       "power_ok": false,
       "backup_ok": false,
@@ -3679,9 +4222,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 0,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -3741,12 +4290,14 @@
       "monthly_change": -797,
       "purpose": "savings",
       "payback_months": 67.8,
-      "cost_5y": 108609,
-      "cost_10y": 163218,
+      "cost_5y": 99184,
+      "cost_10y": 129936,
       "replacement_10y": 0,
-      "extra_10y_vs_nothing": -41622,
+      "extra_10y_vs_nothing": -12483,
       "backup_hours": null,
       "backup_hours_worst": null,
+      "backup_minutes": null,
+      "backup_minutes_worst": null,
       "outage_coverage": null,
       "power_ok": false,
       "backup_ok": false,
@@ -3785,9 +4336,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 0,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -3847,12 +4404,14 @@
       "monthly_change": -1431,
       "purpose": "savings",
       "payback_months": 88,
-      "cost_5y": 142555,
-      "cost_10y": 159109,
+      "cost_5y": 139697,
+      "cost_10y": 149020,
       "replacement_10y": 0,
-      "extra_10y_vs_nothing": -45731,
+      "extra_10y_vs_nothing": 6601,
       "backup_hours": null,
       "backup_hours_worst": null,
+      "backup_minutes": null,
+      "backup_minutes_worst": null,
       "outage_coverage": null,
       "power_ok": false,
       "backup_ok": false,
@@ -3883,9 +4442,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 0,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -3945,12 +4510,14 @@
       "monthly_change": -1320,
       "purpose": "savings",
       "payback_months": 50,
-      "cost_5y": 89201,
-      "cost_10y": 112402,
+      "cost_5y": 85197,
+      "cost_10y": 98262,
       "replacement_10y": 0,
-      "extra_10y_vs_nothing": -92438,
+      "extra_10y_vs_nothing": -44157,
       "backup_hours": null,
       "backup_hours_worst": null,
+      "backup_minutes": null,
+      "backup_minutes_worst": null,
       "outage_coverage": null,
       "power_ok": false,
       "backup_ok": false,
@@ -3989,9 +4556,15 @@
         "kind": "EXTERNAL"
        },
        {
-        "label": "Battery replacements in 10 years",
+        "label": "Battery replacements in 10 years (as paid)",
         "value": 0,
         "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Discount rate for 10-year cost (today's money)",
+        "value": 8,
+        "unit": "% a year",
         "kind": "ASSUMED"
        },
        {
@@ -4018,13 +4591,14 @@
     "shortlist": [
      "nothing",
      "ups-ARIA-1100",
+     "hybrid-HELIOS-1800-1",
      "solar-1"
     ],
     "recommended_id": "ups-ARIA-1100",
     "headline": "Suryavolt Aria 1100 with 1 x TallTubular 100Ah 12V (lead-acid)",
     "reasons": [
      "Without a system nothing stays on during a cut.",
-     "Costs Rs 40,700 more over 10 years than doing nothing: this buys reliability, not savings.",
+     "Costs Rs 32,366 more over 10 years than doing nothing (in today's money): this buys reliability, not savings.",
      "Keeps 600 W on for about 1.4 h, covering 96% of cuts in Whitefield."
     ]
    }
