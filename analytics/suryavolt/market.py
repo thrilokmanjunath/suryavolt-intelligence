@@ -103,7 +103,8 @@ def build_areas(fp, dev, alerts, archetypes, events, cat, n_draws: int = 2000, s
     u = unit_table(fp, dev, alerts, archetypes)
     a = adjusted(u)
     a["score"] = score(a, WEIGHTS)
-    a["rank"] = a.score.rank(ascending=False, method="first").astype(int)
+    # equal displayed (whole-number) scores share a rank: 1, 2, 2, 4 (JavaScript-style half-up rounding)
+    a["rank"] = np.floor(a.score + 0.5).rank(ascending=False, method="min").astype(int)
     rng = np.random.default_rng(seed)
     keys = list(WEIGHTS)
     ranks, hours_bs = [], []

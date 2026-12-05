@@ -73,11 +73,17 @@ export function deviceInput(d: Device, minutes: Record<string, Record<string, nu
   const pvMonth = f.pv_kwh_yr !== null ? f.pv_kwh_yr / 12 : null;
   const units = circuit !== null ? Math.max(0, Math.round(circuit - (d.system_type === "solar_hybrid" && pvMonth ? pvMonth : 0))) : 150;
   const peak = n(f.load_p99_w);
-  const crit = peak !== null ? Math.round(Math.min(peak, d.rated_w || peak)) : 800;
+  /* Default must-run = what this home actually ran while the grid was down (90th percentile),
+   * not its whole-year peak: a backup sized to the yearly peak is a sale, not a need. */
+  const cutLoad = n(f.outage_load_p90_w);
+  const basis = cutLoad ?? peak;
+  /* no load metering (grid-tie units): start from the same must-run list a walk-in gets */
+  const apps = basis === null ? DEFAULT_APPLIANCES.map((a) => ({ ...a })) : [];
+  const crit = basis !== null ? Math.round(Math.min(basis, d.rated_w || basis) / 10) * 10 : mustRunWatts(apps);
   return {
     customer_type: "existing",
     area: d.area,
-    appliances: [],
+    appliances: apps,
     critical_load_w: Math.max(1, crit),
     backup_minutes_needed: needFor(d.area, minutes),
     monthly_units: units,
@@ -91,7 +97,7 @@ export function deviceInput(d: Device, minutes: Record<string, Record<string, nu
       sku: d.sku, system_type: d.system_type, rated_w: d.rated_w, system_voltage_v: d.system_voltage_v,
       battery_chemistry: d.battery_chemistry, battery_capacity_ah: d.battery_capacity_ah,
       battery_age_years: n(d.battery_age_years), soh_pct: n(f.soh_last), pv_capacity_wp: d.pv_capacity_wp || 0,
-      max_pv_wp: n(d.max_pv_wp),
+      max_pv_wp: n(d.max_pv_wp), charger_priority: d.charger_priority ?? null,
     },
     measured: {
       device_id: d.device_id,
@@ -102,6 +108,7 @@ export function deviceInput(d: Device, minutes: Record<string, Record<string, nu
       soc_at_outage_median: n(f.soc_at_outage_median),
       soc_at_outage_p10: n(f.soc_at_outage_p10),
       pv_kwh_month: pvMonth !== null ? Math.round(pvMonth) : null,
+      solar_fault: (d.open_alert_codes ?? []).includes("SOLAR_NOT_PRODUCING"),
     },
   };
 }

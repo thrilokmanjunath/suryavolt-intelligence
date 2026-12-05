@@ -55,7 +55,7 @@ def run(data_dir: str, bundle_dir: str) -> dict:
     dump(mmodel, os.path.join(bundle_dir, "market_model.json"))
     dump(catl, os.path.join(bundle_dir, "catalogue.json"))
     dump(TARIFF, os.path.join(bundle_dir, "tariffs.json"))
-    topup = topup_peer_group(events, dev, fp)
+    topup = topup_peer_group(events, dev, fp, st)
     dump(assumptions_records(ref_yield, topup), os.path.join(bundle_dir, "assumptions.json"))
     dump(area_minutes, os.path.join(bundle_dir, "area_outage_minutes.json"))
     dump(demos(devices, area_minutes, cat_by), os.path.join(bundle_dir, "demos.json"))
@@ -72,11 +72,14 @@ def run(data_dir: str, bundle_dir: str) -> dict:
             "events": events, "q": q, "timings": timings, "ref_yield": ref_yield}
 
 
-def topup_peer_group(events: pd.DataFrame, dev: pd.DataFrame, fp: pd.DataFrame) -> dict:
+def topup_peer_group(events: pd.DataFrame, dev: pd.DataFrame, fp: pd.DataFrame, solar_status: pd.DataFrame | None = None) -> dict:
     """Charge at the start of cuts for solar hybrids that DO charge from the grid.
     Rule: recorded charger_priority == 'solar_and_utility' OR observed night grid-charging >= 5 % of night readings."""
     import numpy as np
     d = dev.merge(fp[["device_id", "night_grid_charge_share", "soc_at_outage_median"]], on="device_id")
+    dead = set(solar_status.loc[solar_status.solar_status == "not producing", "device_id"]) if solar_status is not None and len(solar_status) else set()
+    excluded = sorted(set(d.device_id[d.system_type == "solar_hybrid"]) & dead)
+    d = d[~d.device_id.isin(dead)]          # a dead array keeps the battery full for the wrong reason
     peer = d[(d.system_type == "solar_hybrid") & ((d.charger_priority == "solar_and_utility") | (d.night_grid_charge_share.fillna(0) >= 0.05))]
     ev = events[events.device_id.isin(peer.device_id) & events.soc_at_start.notna()]
     med, p10 = float(np.median(ev.soc_at_start)), float(np.quantile(ev.soc_at_start, 0.1))
@@ -85,14 +88,17 @@ def topup_peer_group(events: pd.DataFrame, dev: pd.DataFrame, fp: pd.DataFrame) 
     src = (f"Pooled SoC at outage start over {len(ev)} outage events from {len(peer)} solar-hybrid units that charge from the grid "
            f"(rule: recorded charger_priority solar_and_utility OR observed night grid-charging >= 5% of night readings). Per unit: {per}. "
            "Caution: grid-cycling units drain the battery at night, so this peer group mixes full and near-empty starts."
-           + (" Peer group is small (< 3 units)." if len(peer) < 3 else ""))
+           + (" Peer group is small (< 3 units)." if len(peer) < 3 else "")
+           + (f" Excluded because their solar is not producing: {', '.join(excluded)}." if excluded else ""))
     gf = d[(d.system_type == "solar_hybrid") & (d.output_priority == "utility_first")]
     evg = events[events.device_id.isin(gf.device_id) & events.soc_at_start.notna()]
     gsrc = (f"Pooled SoC at outage start over {len(evg)} events from {len(gf)} solar-hybrid units recorded as utility_first "
             f"({', '.join(gf.device_id)}): the grid runs the home, so the battery is kept charged for cuts."
-            + (" Peer group is small (< 3 units)." if len(gf) < 3 else ""))
+            + (" Peer group is small (< 3 units)." if len(gf) < 3 else "")
+            + (f" Excluded because their solar is not producing: {', '.join(excluded)}." if excluded else ""))
     return {"median": med, "p10": p10, "source": src, "units": len(peer), "events": int(len(ev)),
-            "gridfirst_median": float(np.median(evg.soc_at_start)), "gridfirst_p10": float(np.quantile(evg.soc_at_start, 0.1)), "gridfirst_source": gsrc}
+            "gridfirst_median": float(np.median(evg.soc_at_start)) if len(evg) else float("nan"),
+            "gridfirst_p10": float(np.quantile(evg.soc_at_start, 0.1)) if len(evg) else float("nan"), "gridfirst_source": gsrc}
 
 
 def outage_summary(events: pd.DataFrame, dev: pd.DataFrame, n_boot: int = 1000, seed: int = 3) -> dict:

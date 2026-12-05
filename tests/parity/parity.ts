@@ -37,6 +37,8 @@ g.cases.forEach((c: any, i: number) => {
     for (const f of MONEY) if (!close(o[f], e[f], tol.money_rs)) bad(`${e.id}.${f} ${o[f]} vs ${e[f]}`);
     if (!close(o.backup_hours, e.backup_hours, tol.hours)) bad(`${e.id}.backup_hours ${o.backup_hours} vs ${e.backup_hours}`);
     if (!close(o.backup_hours_worst, e.backup_hours_worst, tol.hours)) bad(`${e.id}.backup_hours_worst ${o.backup_hours_worst} vs ${e.backup_hours_worst}`);
+    if (!close(o.backup_minutes, e.backup_minutes, 1)) bad(`${e.id}.backup_minutes ${o.backup_minutes} vs ${e.backup_minutes}`);
+    if (!close(o.backup_minutes_worst, e.backup_minutes_worst, 1)) bad(`${e.id}.backup_minutes_worst ${o.backup_minutes_worst} vs ${e.backup_minutes_worst}`);
     if (!close(o.outage_coverage, e.outage_coverage, tol.coverage)) bad(`${e.id}.outage_coverage ${o.outage_coverage} vs ${e.outage_coverage}`);
     if (!close(o.payback_months, e.payback_months, tol.payback_months)) bad(`${e.id}.payback ${o.payback_months} vs ${e.payback_months}`);
     const gi = JSON.stringify(o.items.map((x: any) => [x.sku, x.qty])), ei = JSON.stringify(e.items.map((x: any) => [x.sku, x.qty]));

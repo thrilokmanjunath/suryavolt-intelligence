@@ -6,7 +6,7 @@ import type { AreaRecord, MarketModel } from "@/contracts/contract";
 import { loadAreas, loadDevices, loadMarketModel, loadModelsRaw } from "@/data/load";
 import { archetypeLabels } from "@/lib/models";
 import { useLoad } from "@/data/useLoad";
-import { defaultWeights, rankAreas, type Weights } from "@/lib/market";
+import { defaultWeights, indicatorSpread, rankAreas, type Weights } from "@/lib/market";
 import {
   Button, ConfidenceMark, Drawer, ErrorState, EvidenceChip, LoadingBlock, PageHeader, SectionTitle, Select, Slider, cx,
 } from "@/components/ui";
@@ -59,13 +59,20 @@ function MarketBody({ areas, model, families, labels }: { areas: AreaRecord[]; m
       <section aria-label="Area ranking" className="grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
         <div className="flex flex-col gap-5 lg:sticky lg:top-6 lg:self-start">
           <SectionTitle>Your priorities</SectionTitle>
-          {model.indicators.map((i) => (
-            <div key={i.key}>
-              <Slider label={i.label} value={w[i.key] ?? 0} min={0} max={1} step={0.05} onChange={(v) => setW({ ...w, [i.key]: v })}
-                display={`${Math.round(((w[i.key] ?? 0) / Math.max(1e-9, Object.values(w).reduce((s, x) => s + x, 0))) * 100)}%`} />
-              <p className="mt-0.5 text-[12.5px] text-ink-3">{i.why}</p>
-            </div>
-          ))}
+          {model.indicators.map((i) => {
+            const sp = indicatorSpread(areas, i.key);
+            return (
+              <div key={i.key} className={sp?.erased ? "opacity-60" : undefined}>
+                <Slider label={i.label} value={w[i.key] ?? 0} min={0} max={1} step={0.05} onChange={(v) => setW({ ...w, [i.key]: v })}
+                  display={`${Math.round(((w[i.key] ?? 0) / Math.max(1e-9, Object.values(w).reduce((s, x) => s + x, 0))) * 100)}%`} />
+                <p className="mt-0.5 text-[12.5px] text-ink-3">{i.why}</p>
+                {sp?.erased && (
+                  <p className="mt-1 flex items-start gap-1.5 text-[12.5px] text-sev2"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                    Does not separate areas: observed {pct(sp.obsMin)} to {pct(sp.obsMax)}, but with 3 to 7 units per area the adjusted values are all {pct(sp.adjMin)} to {pct(sp.adjMax)}. Weighting it moves ranks by noise only.</p>
+                )}
+              </div>
+            );
+          })}
           <Button variant="secondary" size="sm" onClick={() => setW(defaults)} disabled={!changed}><RotateCcw className="h-4 w-4" aria-hidden />Reset to default weights</Button>
           <div>
             <label htmlFor="fam" className="mb-1 block text-sm font-medium">Show units of</label>
@@ -85,14 +92,14 @@ function MarketBody({ areas, model, families, labels }: { areas: AreaRecord[]; m
           {allLow && <p className="mb-2 flex items-start gap-2 px-1 text-[13px] text-sev2"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />Every area is a small sample. The rank range shows how far each area moves when homes are resampled and weights vary.</p>}
           <LayoutGroup>
             <ol className="flex flex-col gap-2">
-              {ranked.map(({ area: a, score, rank, delta }) => (
+              {ranked.map(({ area: a, score, rank, delta, tied }) => (
                 <motion.li key={a.area} layout={!reduce} transition={{ type: "spring", stiffness: 500, damping: 40 }}>
                   <button type="button" onClick={() => setOpen(a)}
                     className={cx("grid w-full grid-cols-[44px_minmax(0,1fr)_64px] items-center gap-3 rounded-[var(--radius-panel)] border bg-panel px-3 py-3 text-left transition-colors hover:border-ink-3 md:grid-cols-[44px_minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)_72px]",
                       a.confidence === "Low" && !allLow ? "border-dashed border-line-strong" : "border-line", family && units(a) === 0 && "opacity-50")}>
                     <span className="num flex items-center gap-1 font-display text-2xl font-semibold">
-                      {rank}
-                      {changed && delta !== 0 && (delta > 0 ? <ArrowUp className="h-3.5 w-3.5 text-ok" aria-label={`up ${delta}`} /> : <ArrowDown className="h-3.5 w-3.5 text-sev3" aria-label={`down ${-delta}`} />)}
+                      <span aria-label={tied ? `tied for rank ${rank}` : `rank ${rank}`}>{tied ? `=${rank}` : rank}</span>
+                      {changed && delta !== 0 && !tied && (delta > 0 ? <ArrowUp className="h-3.5 w-3.5 text-ok" aria-label={`up ${delta}`} /> : <ArrowDown className="h-3.5 w-3.5 text-sev3" aria-label={`down ${-delta}`} />)}
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{a.area}</span>
@@ -220,7 +227,9 @@ function Compare({ areas, cmp, setCmp, live }: { areas: AreaRecord[]; cmp: [stri
     ["Power cuts a year, adjusted", (a) => `${num(a.adjusted.outage_hours_yr)} h`],
     ["Typical cut", (a) => minutes(a.observed.outage_median_min)],
     ["9 in 10 cuts end within", (a) => minutes(a.observed.outage_p90_min)],
-    ["Units under stress", (a) => pct(a.observed.stress_share)],
+    ["Units under stress, observed", (a) => pct(a.observed.stress_share)],
+    ["Units under stress, adjusted (scored)", (a) => pct(a.adjusted.stress_share)],
+    ["Units wrongly sized, adjusted (scored)", (a) => pct(a.adjusted.mismatch_share)],
     ["Segment", (a) => a.segment],
     ["Lead product", (a) => a.what_to_sell[0]?.name ?? "–"],
   ];

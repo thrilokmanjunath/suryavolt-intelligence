@@ -126,7 +126,7 @@ export function StepNeeds({ data, state, update }: { data: AdvisorData; state: A
 
       {!usingList && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-[var(--radius-panel)] border border-line bg-panel p-4 text-sm">
-          <span className="text-ink-2">This customer's must-run load was taken from their unit's measured peak use.</span>
+          <span className="text-ink-2">This customer's must-run load is what their unit actually carried during power cuts (9 in 10 cut readings were at or below it), not their yearly peak.</span>
           <Button size="sm" onClick={() => setApps(walkInInput(inp.area, data.ctx.areaOutageMinutes).appliances)}>Build it from appliances instead</Button>
         </div>
       )}
@@ -169,7 +169,7 @@ export function StepNeeds({ data, state, update }: { data: AdvisorData; state: A
 
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <NumberField label="Must-run load" value={inp.critical_load_w} onChange={(v) => update({ critical_load_w: v })} min={1} max={50000} step={10} kind="SCENARIO" suffix="W"
-          hint={usingList ? `Ticked appliances add up to ${watts(mr)}; everything listed is ${watts(allWatts(apps))}.` : measuredPeak !== null ? `Measured peak on the backed-up circuits: ${watts(measuredPeak)}.` : undefined} />
+          hint={usingList ? `Ticked appliances add up to ${watts(mr)}; everything listed is ${watts(allWatts(apps))}.` : measuredPeak !== null ? `Yearly peak on the backed-up circuits: ${watts(measuredPeak)}. Above the inverter rating means heavy appliances should come off backup.` : undefined} />
         <NumberField label="Backup needed" value={inp.backup_minutes_needed} onChange={(v) => update({ backup_minutes_needed: v })} min={0} max={1440} step={5}
           kind={inp.backup_minutes_needed === areaNeed ? "CALCULATED" : "SCENARIO"} suffix="min"
           hint={`9 in 10 power cuts in ${inp.area} were ${minutes(areaNeed)} or shorter.`} />
@@ -273,7 +273,7 @@ export function StepBill({ data, state, update }: { data: AdvisorData; state: Ad
       <div className="mt-6 panel p-4">
         <h3 className="mb-2">Tariff used</h3>
         <ul className="grid gap-1.5 text-sm sm:grid-cols-2">
-          <li className="flex items-center gap-2"><EvidenceChip kind="EXTERNAL" compact /> Energy {rupees(t.energy_rs_per_kwh)} + surcharge ₹{t.surcharge_rs_per_kwh.toFixed(2)} per unit</li>
+          <li className="flex items-center gap-2"><EvidenceChip kind="EXTERNAL" compact /> Energy ₹{t.energy_rs_per_kwh.toFixed(2)} + surcharge ₹{t.surcharge_rs_per_kwh.toFixed(2)} per unit</li>
           <li className="flex items-center gap-2"><EvidenceChip kind="EXTERNAL" compact /> Fixed charge {rupees(t.fixed_rs_per_kw_month)} per kW per month</li>
           <li className="flex items-center gap-2"><EvidenceChip kind="EXTERNAL" compact /> Rooftop export {`₹${t.export_rs_per_kwh_no_subsidy.toFixed(2)}`} per unit (no subsidy)</li>
           <li className="flex items-center gap-2"><EvidenceChip kind="EXTERNAL" compact /> Subsidy up to {rupees(t.subsidy.cap)}</li>

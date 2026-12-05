@@ -7,7 +7,7 @@ import type { AdvisorOption, AdvisorResult } from "@/contracts/contract";
 import type { AdvisorState } from "./Advisor";
 import type { AdvisorData } from "./useAdvisorData";
 import { AnimatedNumber, Button, Drawer, EvidenceChip, Modal, cx, useToast, Input, Field } from "@/components/ui";
-import { bill, cleanText, hours, monthlyChange, months, num, pct, rupees } from "@/lib/format";
+import { bill, cleanText, minutes, monthlyChange, months, num, pct, rupees } from "@/lib/format";
 import { createRecord, download } from "@/lib/review";
 
 const PURPOSE: Record<string, string> = { none: "No purchase", savings: "Saves money", reliability: "Buys reliability", both: "Reliability and savings" };
@@ -71,8 +71,8 @@ export function LiveAnswer({ result, state, onOpen, step }: { result: AdvisorRes
                 <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                   <div><dt className="text-on-navy-2">Pay now</dt><dd className="text-lg font-semibold text-white"><AnimatedNumber value={rec.upfront} format={rupees} /></dd></div>
                   <div><dt className="text-on-navy-2">Bill per month</dt><dd className="text-lg font-semibold text-white"><AnimatedNumber value={rec.monthly_bill} format={bill} /></dd></div>
-                  <div><dt className="text-on-navy-2">Backup, must-run</dt><dd className="text-lg font-semibold text-white">{rec.backup_hours === null ? "None" : hours(rec.backup_hours)}</dd></div>
-                  <div><dt className="text-on-navy-2">10-year cost</dt><dd className="text-lg font-semibold text-white"><AnimatedNumber value={rec.cost_10y} format={rupees} /></dd></div>
+                  <div><dt className="text-on-navy-2">Backup, must-run</dt><dd className="text-lg font-semibold text-white">{rec.backup_minutes === null ? "None" : minutes(rec.backup_minutes)}</dd></div>
+                  <div><dt className="text-on-navy-2">10-year cost, today's money</dt><dd className="text-lg font-semibold text-white"><AnimatedNumber value={rec.cost_10y} format={rupees} /></dd></div>
                 </dl>
               )}
               {extraHeadline(result, rec?.title) && <p className="mt-4 text-[13.5px] leading-snug text-on-navy">{extraHeadline(result, rec?.title)}</p>}
@@ -99,7 +99,7 @@ function money10(o: AdvisorOption) {
   if (o.kind === "nothing") return null;
   const d = o.extra_10y_vs_nothing;
   if (Math.abs(d) < 1) return "Same 10-year cost as doing nothing";
-  return d > 0 ? `${rupees(d)} more over 10 years than doing nothing` : `${rupees(-d)} less over 10 years than doing nothing`;
+  return d > 0 ? `${rupees(d)} more over 10 years than doing nothing (today's money)` : `${rupees(-d)} less over 10 years than doing nothing (today's money)`;
 }
 
 export function OptionCard({ o, isRec, subsidyConfirmed, onDetails, need }: { o: AdvisorOption; isRec: boolean; subsidyConfirmed: boolean; onDetails: () => void; need: number }) {
@@ -123,12 +123,12 @@ export function OptionCard({ o, isRec, subsidyConfirmed, onDetails, need }: { o:
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
         <div><dt className="text-ink-3">Pay now</dt><dd className="num text-base font-semibold">{rupees(o.upfront)}{!o.install_known && <span className="block text-[12.5px] font-normal text-sev2">+ installation, not quoted</span>}</dd></div>
         <div><dt className="text-ink-3">Monthly bill</dt><dd className="num text-base font-semibold">{bill(o.monthly_bill)}<span className="block text-[12.5px] font-normal text-ink-2">{monthlyChange(o.monthly_change)}</span></dd></div>
-        <div><dt className="text-ink-3">Backup for must-run</dt><dd className="num font-semibold">{o.backup_hours === null ? "None" : hours(o.backup_hours)}
-          {o.backup_hours_worst !== null && o.backup_hours !== null && <span className="block text-[12.5px] font-normal text-ink-2">worst 1 in 10 cuts: {hours(o.backup_hours_worst)}</span>}</dd></div>
-        <div><dt className="text-ink-3">{o.payback_months !== null ? "Pays back in" : "10-year cost"}</dt><dd className="num font-semibold">{o.payback_months !== null ? months(o.payback_months) : rupees(o.cost_10y)}
+        <div><dt className="text-ink-3">Backup for must-run</dt><dd className="num font-semibold">{o.backup_minutes === null ? "None" : minutes(o.backup_minutes)}
+          {o.backup_minutes_worst !== null && o.backup_minutes !== null && <span className="block text-[12.5px] font-normal text-ink-2">worst 1 in 10 cuts: {minutes(o.backup_minutes_worst)}</span>}</dd></div>
+        <div><dt className="text-ink-3">{o.payback_months !== null ? "Pays back in" : "10-year cost, today's money"}</dt><dd className="num font-semibold">{o.payback_months !== null ? months(o.payback_months) : rupees(o.cost_10y)}
           {o.outage_coverage !== null && <span className="block text-[12.5px] font-normal text-ink-2">covers {pct(o.outage_coverage)} of local cuts</span>}</dd></div>
       </dl>
-      {m10 && <p className="text-[13.5px] text-ink-2">{m10}{o.replacement_10y > 0 ? `, including ${rupees(o.replacement_10y)} of battery replacements` : ""}.</p>}
+      {m10 && <p className="text-[13.5px] text-ink-2">{m10}{o.replacement_10y > 0 ? `. Battery replacements in that time: ${rupees(o.replacement_10y)} as paid` : ""}.</p>}
       <ul className="flex flex-col gap-1 text-[13.5px]">
         <FitRow ok={o.power_ok} label="Carries the must-run load" bad="Cannot carry the load: the inverter would trip" />
         <FitRow ok={o.backup_ok} label={need > 0 ? `Lasts the ${Math.round(need)}-minute cut planned for` : "No backup duration required"} bad={o.backup_hours === null ? "Gives no backup during cuts" : "Backup runs out before most long cuts end"} />
@@ -173,12 +173,12 @@ function BreakdownDrawer({ o, onClose }: { o: AdvisorOption | null; onClose: () 
                   </tr>
                 ))}
                 <tr className="border-t-2 border-line-strong"><td className="py-2 font-semibold">Pay now</td><td className="num py-2 text-right font-semibold">{rupees(o.upfront)}</td><td /></tr>
-                <tr className="border-t hairline"><td className="py-2">5-year cost (pay now, bills, replacements)</td><td className="num py-2 text-right">{rupees(o.cost_5y)}</td><td /></tr>
-                <tr className="border-t hairline"><td className="py-2">10-year cost</td><td className="num py-2 text-right">{rupees(o.cost_10y)}</td><td /></tr>
+                <tr className="border-t hairline"><td className="py-2">5-year cost, today's money (pay now, bills, replacements)</td><td className="num py-2 text-right">{rupees(o.cost_5y)}</td><td /></tr>
+                <tr className="border-t hairline"><td className="py-2">10-year cost, today's money</td><td className="num py-2 text-right">{rupees(o.cost_10y)}</td><td /></tr>
               </tbody>
             </table>
           </section>
-          <p className="text-[13px] text-ink-3">Tariff is held flat for 10 years. Electricity tax is excluded, so savings are conservative. Payback is shown only for purchases made to save money.</p>
+          <p className="text-[13px] text-ink-3">Tariff is held flat for 10 years. Future bills and battery replacements are discounted to today's money at the rate shown above (money today is worth more than money later). Electricity tax is excluded, so savings are conservative. Payback is simple (not discounted) and shown only for purchases made to save money.</p>
         </div>
       )}
     </Drawer>
@@ -229,7 +229,7 @@ export function StepCompare({ result, state }: { result: AdvisorResult; state: A
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <h2 className="text-[1.6rem]">The useful alternatives</h2>
-        <p className="lede">At most four options, always including doing nothing. Reliability purchases show what they cost over 10 years, not a payback they do not have.</p>
+        <p className="lede">At most four options, always including doing nothing. Reliability purchases show what they cost over 10 years in today's money, not a payback they do not have.</p>
       </div>
       <Problems result={result} />
       {result.valid && (
@@ -290,8 +290,8 @@ export function StepNext({ result, state, data }: { result: AdvisorResult; state
   const exportJSON = () => { download(`${id}.json`, JSON.stringify(payload(), null, 2), "application/json"); toast("Comparison exported as JSON."); };
   const exportCSV = () => {
     const cell = (v: unknown) => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const head = ["option", "purpose", "pay_now_rs", "installation_quoted", "monthly_bill_rs", "monthly_change_rs", "payback_months", "cost_5y_rs", "cost_10y_rs", "battery_replacements_10y_rs", "backup_hours", "backup_hours_worst", "outage_coverage", "carries_load", "backup_long_enough", "within_budget", "needs_subsidy", "recommended"];
-    const rows = result.options.map((o) => [o.title, o.purpose, o.upfront, o.install_known, o.monthly_bill, o.monthly_change, o.payback_months ?? "", o.cost_5y, o.cost_10y, o.replacement_10y, o.backup_hours ?? "", o.backup_hours_worst ?? "", o.outage_coverage ?? "", o.power_ok, o.backup_ok, o.budget_ok, o.needs_subsidy, o.id === result.recommended_id].map(cell).join(","));
+    const head = ["option", "purpose", "pay_now_rs", "installation_quoted", "monthly_bill_rs", "monthly_change_rs", "payback_months", "cost_5y_rs_today", "cost_10y_rs_today", "battery_replacements_10y_rs", "backup_minutes", "backup_minutes_worst", "outage_coverage", "carries_load", "backup_long_enough", "within_budget", "needs_subsidy", "recommended"];
+    const rows = result.options.map((o) => [o.title, o.purpose, o.upfront, o.install_known, o.monthly_bill, o.monthly_change, o.payback_months ?? "", o.cost_5y, o.cost_10y, o.replacement_10y, o.backup_minutes ?? "", o.backup_minutes_worst ?? "", o.outage_coverage ?? "", o.power_ok, o.backup_ok, o.budget_ok, o.needs_subsidy, o.id === result.recommended_id].map(cell).join(","));
     download(`${id}.csv`, [head.join(","), ...rows].join("\n"), "text/csv");
     toast("Comparison exported as CSV.");
   };
@@ -310,8 +310,8 @@ export function StepNext({ result, state, data }: { result: AdvisorResult; state
       indicators: rec2 ? [
         { label: "Pay now", value: rupees(rec2.upfront) + (rec2.install_known ? "" : " + installation") },
         { label: "Monthly bill", value: bill(rec2.monthly_bill) },
-        { label: "Backup for must-run", value: rec2.backup_hours === null ? "None" : hours(rec2.backup_hours) },
-        { label: "10-year cost", value: rupees(rec2.cost_10y) },
+        { label: "Backup for must-run", value: rec2.backup_minutes === null ? "None" : minutes(rec2.backup_minutes) },
+        { label: "10-year cost, today's money", value: rupees(rec2.cost_10y) },
       ] : [],
       confidence: state.input.customer_type === "existing" ? "Measured behaviour plus scenario inputs" : "Scenario inputs only",
     });
@@ -361,7 +361,7 @@ export function StepNext({ result, state, data }: { result: AdvisorResult; state
                 <tr className="border-t-2 border-line-strong font-semibold"><td className="py-1.5">Total now</td><td className="num py-1.5 text-right">{rupees(rec.upfront)}{rec.install_known ? "" : " + installation"}</td></tr>
               </tbody>
             </table>
-            <p className="text-ink-2">Expected monthly bill: {bill(rec.monthly_bill)} ({monthlyChange(rec.monthly_change).toLowerCase()}). Backup for must-run appliances: {rec.backup_hours === null ? "none" : hours(rec.backup_hours)}.</p>
+            <p className="text-ink-2">Expected monthly bill: {bill(rec.monthly_bill)} ({monthlyChange(rec.monthly_change).toLowerCase()}). Backup for must-run appliances: {rec.backup_minutes === null ? "none" : minutes(rec.backup_minutes)}.</p>
             <div className="flex gap-2"><Button onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden />Print</Button><Button variant="quiet" onClick={() => setQuote(false)}>Close</Button></div>
           </div>
         )}

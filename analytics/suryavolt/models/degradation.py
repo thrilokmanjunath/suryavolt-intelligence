@@ -49,12 +49,26 @@ def fit(fp: pd.DataFrame, dev: pd.DataFrame, n_boot: int = 2000, seed: int = 0) 
         r2 = 1 - np.sum((y - p) ** 2) / np.sum((y - y.mean()) ** 2)
         if best is None or r2 > best[1]:
             best = (a, r2, p)
+    # Honest score: alpha is re-chosen inside each training fold (nested LOO), so the held-out unit
+    # never influences the choice of alpha. The selection LOO above is optimistic.
+    nested = np.empty_like(y)
+    for i in range(len(y)):
+        tr = np.arange(len(y)) != i
+        inner = []
+        for a in [0.1, 0.3, 1, 3, 10, 30, 100]:
+            pi = cross_val_predict(make_pipeline(StandardScaler(), Ridge(alpha=a)), X[tr], y[tr], cv=LeaveOneOut())
+            inner.append((np.sum((y[tr] - pi) ** 2), a))
+        a_i = min(inner)[1]
+        nested[i] = make_pipeline(StandardScaler(), Ridge(alpha=a_i)).fit(X[tr], y[tr]).predict(X[i:i + 1])[0]
+    nested_r2 = 1 - np.sum((y - nested) ** 2) / np.sum((y - y.mean()) ** 2)
     model = make_pipeline(StandardScaler(), Ridge(alpha=best[0])).fit(X, y)
     coefs = dict(zip(DRIVERS, model[-1].coef_.round(3).tolist()))
     corr = sorted(corr, key=lambda c: -abs(c["spearman_rho"]))
     metrics = {"name": "LFP battery-health loss drivers (explanatory)", "n_units": int(len(d)),
                "target": "SOH loss, points per year (BMS)", "loss_range": [round(float(y.min()), 2), round(float(y.max()), 2)],
-               "spearman": corr, "ridge_alpha_loo": best[0], "ridge_loo_r2": round(float(best[1]), 3),
+               "spearman": corr, "ridge_alpha_loo": best[0], "ridge_loo_r2": round(float(nested_r2), 3),
+               "ridge_selection_loo_r2": round(float(best[1]), 3),
+               "ridge_validation": "nested leave-one-out (alpha re-chosen in each fold); the selection LOO R2 is optimistic and shown for reference only",
                "ridge_standardised_coefficients": coefs,
                "caveat": "n is small and units differ in age and configuration; associations, not causes, and not a failure predictor."}
     per_unit = d[["device_id", "loss"]].assign(loo_pred=best[2]).round(2).to_dict("records")

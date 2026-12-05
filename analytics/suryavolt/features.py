@@ -169,6 +169,10 @@ def device_features(tel: pd.DataFrame, dev: pd.DataFrame, qlog: pd.DataFrame):
         r["outage_median_min"] = float(ev.minutes.median()) if len(ev) else 0.0
         r["outage_p90_min"] = float(ev.minutes.quantile(0.9)) if len(ev) else 0.0
         r["outage_shutdown_share"] = float(ev.shutdown.mean()) if (len(ev) and r["faults_reported"]) else None
+        # load the inverter actually carried while the grid was down (basis for the default must-run load)
+        ol = g.load_power_w[(g.grid_voltage_v < VALIDATION["grid_outage_v"]).to_numpy()].dropna()
+        r["outage_load_median_w"] = float(ol.median()) if len(ol) >= 12 else None
+        r["outage_load_p90_w"] = float(ol.quantile(0.9)) if len(ol) >= 12 else None
         sas = ev.soc_at_start.dropna()
         r["soc_at_outage_median"] = float(sas.median()) if len(sas) else None
         r["soc_at_outage_p10"] = float(sas.quantile(0.1)) if len(sas) else None

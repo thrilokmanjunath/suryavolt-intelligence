@@ -63,12 +63,17 @@ def assumptions_records(ref_yield: float, topup: dict | None = None) -> list:
         ("daytime_load_share_default", "Daytime share of use when no telemetry exists", ADVISOR["daytime_load_share_default"], "share", "ASSUMED", "Close to the fleet median measured daytime share"),
         ("solar_yield_kwh_per_kwp", "Solar output per kWp per year (healthy grid-tie units, median)", ref_yield, "kWh/kWp/yr", "CALCULATED", "Measured on Suryavolt's own grid-tie units, May 2025-Apr 2026"),
         ("lead_usable_per_kwh_nominal", "Usable share of nominal kWh, lead-acid", 0.96 / 1.2, "ratio", "CALCULATED", "Catalogue: TallTubular 100Ah 12V = 0.96 kWh usable"),
-        ("lfp_usable_per_kwh_nominal", "Usable share of nominal kWh, LFP", 4.86 / 4.8, "ratio", "CALCULATED", "Catalogue: LithiumCore 48V 100Ah = 4.86 kWh usable"),
+        ("lfp_usable_per_kwh_nominal", "Usable kWh per (system voltage x Ah), LFP", 4.86 / 4.8, "ratio", "CALCULATED",
+         "Catalogue: LithiumCore 48V-class 100Ah = 4.86 kWh usable. Above 1 because a 48 V-class LFP pack runs at 51.2 V nominal (5.12 kWh); 4.86 kWh is 95% of that."),
         ("outage_threshold_v", "Mains below this voltage while reporting = power cut", VALIDATION["grid_outage_v"], "V", "ASSUMED", "No readings exist between 50 and 150 V"),
         ("outage_gap_merge_slots", "Missing readings bridged inside an outage", VALIDATION["gap_merge_slots"], "readings", "ASSUMED", "Only when both sides are below 150 V"),
         ("tti_gap_full_penalty_h", "Trust Index: a one-week silence halves continuity", TRUST["gap_full_penalty_h"], "hours", "ASSUMED", "Design choice"),
         ("tti_integrity_scale", "Trust Index integrity penalty per share of affected rows", TRUST["integrity_scale"], "x", "ASSUMED", "Proportional; floored at 0.85"),
         ("tariff_escalation", "Tariff change per year in 10-year costs", ADVISOR["tariff_escalation"], "% per year", "ASSUMED", "Flat: conservative for solar"),
+        ("discount_rate_annual", "Discount rate for 10-year costs (money today is worth more than money later)", ADVISOR["discount_rate_annual"], "per year", "ASSUMED",
+         "Opportunity cost of household money, set near typical Indian deposit and home-loan rates. At 0% the advisor favours bigger upfront purchases."),
+        ("backup_reserve_soc", "Backup reserve set on a settings visit (battery stops running the house at this charge)", ADVISOR["backup_reserve_soc"], "share", "ASSUMED",
+         "Technician's setting on solar-first hybrids; keeps this much charge for cuts. Confirmed on site; a second cut before the grid recharges starts lower."),
     ]
     if topup:
         named += [("hybrid_topup_soc_median", "Battery charge when a cut starts, hybrids that charge from the grid (median)", topup["median"], "%", "OBSERVED", topup["source"]),
@@ -77,7 +82,7 @@ def assumptions_records(ref_yield: float, topup: dict | None = None) -> list:
                   ("hybrid_gridfirst_soc_p10", "Battery charge when a cut starts, hybrids set grid-first (10th percentile)", topup["gridfirst_p10"], "%", "OBSERVED", topup["gridfirst_source"])]
     out = [{"id": i, "label": l, "value": float(v), "unit": u, "kind": k, "source": s, "rationale": s, "used_in": ["advisor"]} for i, l, v, u, k, s in named]
     for a in ASSUMPTIONS:
-        if isinstance(a["value"], (int, float)):
+        if isinstance(a["value"], (int, float)) and a["value"] == a["value"]:
             out.append({**a, "value": float(a["value"]), "rationale": a["source"]})
     return out
 
@@ -141,7 +146,8 @@ def demos(devices: list, area_minutes: dict, cat_by_sku: dict) -> list:
                "measured": {"device_id": did, "circuit_kwh_month": round(circuit, 1), "daytime_load_share": f["daytime_load_share"],
                             "peak_load_w": f["load_p99_w"], "outage_shutdown_share": f["outage_shutdown_share"],
                             "soc_at_outage_median": f["soc_at_outage_median"], "soc_at_outage_p10": f["soc_at_outage_p10"],
-                            "pv_kwh_month": round(pv_m, 1) if pv_m else None}}
+                            "pv_kwh_month": round(pv_m, 1) if pv_m else None,
+                            "solar_fault": f.get("solar_status") == "not producing"}}
         out.append({"id": did, "label": WHY[did][0], "why": WHY[did][1], "input": inp})
     ap = _appl("walkin")
     out.append({"id": "walkin-whitefield", "label": WHY["walkin"][0], "why": WHY["walkin"][1], "input": {
@@ -166,7 +172,7 @@ def device_records(dev, cat, fp, trust, archetypes, anomaly_frame, alerts, solar
         bdate = m.battery_install_date if isinstance(m.battery_install_date, str) else None
         fpd = {k: f.get(k) for k in ["annual_load_kwh", "load_mean_w", "load_p99_w", "load_p99_ratio", "daytime_load_share", "evening_peak_share",
                                      "outage_hours_yr", "outage_events_yr", "outage_median_min", "outage_p90_min", "outage_shutdown_share",
-                                     "soc_at_outage_median", "soc_at_outage_p10", "mean_daily_dod_pct", "deep_discharge_day_share", "temp_p95_c",
+                                     "soc_at_outage_median", "soc_at_outage_p10", "outage_load_median_w", "outage_load_p90_w", "mean_daily_dod_pct", "deep_discharge_day_share", "temp_p95_c",
                                      "pv_kwh_yr", "yield_kwh_per_kwp", "midday_full_share", "night_grid_charge_share", "grid_cycling_share",
                                      "soh_first", "soh_last", "soh_slope_pts_per_yr", "imbalance_p95_mv", "lead_r_rise",
                                      "overload_readings_total", "overload_on_battery_readings", "e01", "e03", "e04", "e05", "faults_reported"]}
@@ -201,7 +207,8 @@ def device_records(dev, cat, fp, trust, archetypes, anomaly_frame, alerts, solar
                       "conflicting_duplicates": int(t.conflicting_duplicates), "invalid_values": int(t.invalid_values),
                       "unknown_fault_codes": int(t.unknown_fault_codes), "notes": notes},
             "fingerprint": fpd, "archetype": archetypes.get(did), "anomaly": anom,
-            "open_alerts": int(len(da)), "max_severity": int(da.severity.max()) if len(da) else 0,
+            "open_alerts": int(len(da)), "open_alert_codes": sorted(map(str, da.code)) if len(da) else [],
+            "max_severity": int(da.severity.max()) if len(da) else 0,
             "last_valid_observation": str(t.last_valid)})
     return out
 

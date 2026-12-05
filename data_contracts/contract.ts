@@ -44,6 +44,7 @@ export interface Fingerprint {   // annual household behaviour, formulas in indi
   annual_load_kwh: number | null; load_mean_w: number | null; load_p99_w: number | null;
   load_p99_ratio: number | null; daytime_load_share: number | null; evening_peak_share: number | null;
   outage_hours_yr: number; outage_events_yr: number; outage_median_min: number; outage_p90_min: number;
+  outage_load_median_w?: number | null; outage_load_p90_w?: number | null;   // load carried while the grid was down
   outage_shutdown_share: number | null;       // share of outages that ended in E03 (fault-reporting models)
   soc_at_outage_median: number | null; soc_at_outage_p10: number | null;
   mean_daily_dod_pct: number | null; deep_discharge_day_share: number | null;
@@ -71,7 +72,7 @@ export interface Device {
   fingerprint: Fingerprint;
   archetype: { id: string; label: string; confidence: number } | null;   // INFERRED (clustering)
   anomaly: { days_flagged: number; top_days: string[]; score_p95: number } | null; // INFERRED
-  open_alerts: number; max_severity: 0 | 1 | 2 | 3;
+  open_alerts: number; open_alert_codes?: string[]; max_severity: 0 | 1 | 2 | 3;
   last_valid_observation: string;
 }
 
@@ -158,6 +159,7 @@ export interface Measured {            // only for existing connected customers 
   device_id: string; circuit_kwh_month: number | null; daytime_load_share: number | null;
   peak_load_w: number | null; outage_shutdown_share: number | null;
   soc_at_outage_median: number | null; soc_at_outage_p10: number | null; pv_kwh_month: number | null;
+  solar_fault?: boolean | null;          // Fleet confirmed the panels are not producing (alert SOLAR_NOT_PRODUCING)
 }
 export interface AdvisorInput {
   customer_type: "existing" | "new";
@@ -186,6 +188,7 @@ export interface AdvisorOption {
   cost_5y: number; cost_10y: number; replacement_10y: number;
   extra_10y_vs_nothing: number;
   backup_hours: number | null; backup_hours_worst: number | null; outage_coverage: number | null;
+  backup_minutes: number | null; backup_minutes_worst: number | null;   // from unrounded hours
   power_ok: boolean; backup_ok: boolean; budget_ok: boolean; meets_needs: boolean;
   needs_subsidy: boolean; review_flags: string[]; notes: string[]; breakdown: BreakdownRow[];
 }

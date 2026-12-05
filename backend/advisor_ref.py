@@ -10,11 +10,11 @@ from __future__ import annotations
 import math
 from typing import Any
 
-ENGINE_VERSION = "2.0.0"
+ENGINE_VERSION = "2.1.0"
 REQUIRED = ["inverter_efficiency", "rte_lead_acid", "rte_lfp", "life_lead_acid_years", "life_lfp_years",
             "inverter_headroom", "max_payback_months", "max_shutdown_share", "min_saving_share_10y",
             "daytime_load_share_default", "solar_yield_kwh_per_kwp", "lead_usable_per_kwh_nominal",
-            "lfp_usable_per_kwh_nominal"]
+            "lfp_usable_per_kwh_nominal", "discount_rate_annual", "backup_reserve_soc"]
 
 
 def jround(x: float) -> int:
@@ -231,6 +231,16 @@ def evaluate(inp: dict, ctx: dict) -> dict:
     m = inp.get("measured") if inp["customer_type"] == "existing" else None
     install = inp.get("install_quote_rs")
     Y = a["solar_yield_kwh_per_kwp"]; gpk = Y / 12
+    # costs in today's money: monthly bills discounted as an annuity, replacements at their year
+    dr = a["discount_rate_annual"]
+    im = (1 + dr) ** (1 / 12) - 1
+
+    def annuity(n):
+        return (1 - (1 + im) ** (-n)) / im if im > 0 else n
+
+    def pv_at(yr):
+        return (1 + dr) ** (-yr)
+    af120, af60 = annuity(120), annuity(60)
     rte_of = lambda c: a["rte_lead_acid"] if c == "lead_acid" else a["rte_lfp"]
     life_of = lambda c: a["life_lead_acid_years"] if c == "lead_acid" else a["life_lfp_years"]
 
@@ -253,8 +263,12 @@ def evaluate(inp: dict, ctx: dict) -> dict:
     ex_usable = usable_of(ex["system_voltage_v"], ex["battery_capacity_ah"], ex["battery_chemistry"], ex.get("soh_pct")) if ex else 0
     ex_pv = (ex.get("pv_capacity_wp") or 0) / 1000 if ex else 0
     is_hy = bool(ex) and ex["system_type"] == "solar_hybrid"
+    is_gt = bool(ex) and ex["system_type"] == "grid_tie_solar"
+    ex_rated = ex["rated_w"] if ex and not is_gt else 0
+    solar_fault = bool(ex) and bool(m) and m.get("solar_fault") is True and ex_pv > 0 and ex["system_type"] != "home_ups"
+    ex_gen = max(0.0, mget("pv_kwh_month") if mget("pv_kwh_month") is not None else 0.0) if solar_fault else ex_pv * gpk
     ex_rte = rte_of(ex["battery_chemistry"]) if ex else 1
-    ex_self = hybrid_self_use(ex_pv * gpk, load_month, day_share, ex_usable, ex_rte) if is_hy else 0
+    ex_self = hybrid_self_use(ex_gen, load_month, day_share, ex_usable, ex_rte) if is_hy else 0
     gross = units + ex_self
     base_bill = monthly_bill(T, units, kw, gj)
     if ex and ex["battery_chemistry"] != "none" and ex["system_voltage_v"] and ex["battery_capacity_ah"]:
@@ -273,9 +287,10 @@ def evaluate(inp: dict, ctx: dict) -> dict:
         install_cost = install if needs_install and is_num(install) else 0
         upfront = hardware - subsidy + install_cost
         r10 = sum(len([t for t in r["times"] if t < 10]) * r["price"] for r in repl)
-        r5 = sum(len([t for t in r["times"] if t < 5]) * r["price"] for r in repl)
-        cost10 = upfront + 120 * new_bill + r10
-        cost5 = upfront + 60 * new_bill + r5
+        pv10 = sum(pv_at(t) * r["price"] for r in repl for t in r["times"] if t < 10)
+        pv5 = sum(pv_at(t) * r["price"] for r in repl for t in r["times"] if t < 5)
+        cost10 = upfront + af120 * new_bill + pv10
+        cost5 = upfront + af60 * new_bill + pv5
         hrs = (usable * a["inverter_efficiency"] * soc_t) / (crit / 1000) if rated_w else 0
         hrs_w = (usable * a["inverter_efficiency"] * soc_w) / (crit / 1000) if rated_w and soc_w is not None else None
         change = new_bill - base_bill
@@ -295,6 +310,8 @@ def evaluate(inp: dict, ctx: dict) -> dict:
                      "replacement_10y": jround(r10), "extra_10y_vs_nothing": 0,
                      "backup_hours": r1(hrs) if rated_w else None,
                      "backup_hours_worst": None if hrs_w is None else r1(hrs_w),
+                     "backup_minutes": jround(hrs * 60) if rated_w else None,
+                     "backup_minutes_worst": None if hrs_w is None else jround(hrs_w * 60),
                      "outage_coverage": r3(outage_coverage(hrs, dur)) if rated_w else None,
                      "power_ok": power_ok, "backup_ok": backup_ok, "budget_ok": upfront <= inp["budget_rs"],
                      "meets_needs": power_ok and backup_ok, "needs_subsidy": needs_subsidy})
@@ -307,30 +324,33 @@ def evaluate(inp: dict, ctx: dict) -> dict:
 
     # 1 nothing
     if ex:
-        add("nothing", "nothing", 0, 0, base_bill, ex["rated_w"], peak, ex_usable, soc_typ, soc_worst, True, [ex_repl], "none", False, False, [])
+        add("nothing", "nothing", 0, 0, base_bill, ex_rated, peak, ex_usable, soc_typ, soc_worst, True, [ex_repl], "none", False, False, [])
     else:
         add("nothing", "nothing", 0, 0, base_bill, 0, crit, 0, 1, None, False, [], "none", False, False, [])
+    # 1b repair panels that Fleet confirmed are not producing
+    if ex and solar_fault and "SVC-CONFIG" in by:
+        exp_gen = ex_pv * gpk
+        if is_hy:
+            nb = monthly_bill(T, gross - hybrid_self_use(exp_gen, load_month, day_share, ex_usable, ex_rte), kw, gj)
+        else:
+            net = units - max(0.0, exp_gen - ex_gen)
+            nb = monthly_bill(T, max(0.0, net), kw, gj) - max(0.0, -net) * export_rate(T, ex_pv, False)
+        add("fix-solar", "fix", by["SVC-CONFIG"]["price_inr"], 0, nb, ex_rated, peak, ex_usable, soc_typ, soc_worst, True,
+            [ex_repl], "savings", False, False, group(["SVC-CONFIG"]))
     # 2 fix
-    if ex and peak > ex["rated_w"] >= crit and "SVC-CONFIG" in by:
+    if ex and not is_gt and peak > ex["rated_w"] >= crit and "SVC-CONFIG" in by:
         add("fix-loads", "fix", by["SVC-CONFIG"]["price_inr"], 0, base_bill, ex["rated_w"], crit, ex_usable, soc_typ, soc_worst,
             True, [ex_repl], "reliability", False, False, group(["SVC-CONFIG"]))
-    # 2b settings: grid top-up
-    def opt_a(k):
-        hit = next((x for x in ctx["assumptions"] if x["id"] == k), None)
-        try:
-            v = float(hit["value"]) if hit is not None else float("nan")
-        except (TypeError, ValueError):
-            v = float("nan")
-        return v if math.isfinite(v) else None
-    top_t, top_w = opt_a("hybrid_gridfirst_soc_median"), opt_a("hybrid_gridfirst_soc_p10")
+    # 2b settings: backup reserve (technician setting, ASSUMED)
+    reserve = a["backup_reserve_soc"]
     ex_hrs = (ex_usable * a["inverter_efficiency"] * soc_typ) / (crit / 1000) if ex else 0
-    if ex and is_hy and m and top_t is not None and top_t / 100 > soc_typ and ex_hrs * 60 < need \
-            and ex.get("charger_priority") != "solar_and_utility" and "SVC-CONFIG" in by:
+    reserve_fix = bool(ex) and is_hy and bool(m) and reserve > soc_typ and ex_hrs * 60 < need and "SVC-CONFIG" in by
+    if reserve_fix:
         also = peak > ex["rated_w"] >= crit
-        direct = hybrid_self_use(ex_pv * gpk, load_month, day_share, 0, ex_rte)
+        self_ = hybrid_self_use(ex_gen, load_month, day_share, ex_usable * (1 - reserve), ex_rte)
         add("fix-settings-loads" if also else "fix-settings", "fix", by["SVC-CONFIG"]["price_inr"], 0,
-            monthly_bill(T, gross - direct, kw, gj), ex["rated_w"], crit if also else peak, ex_usable, top_t / 100,
-            None if top_w is None else top_w / 100, False, [ex_repl], "reliability", False, False, group(["SVC-CONFIG"]))
+            monthly_bill(T, gross - self_, kw, gj), ex["rated_w"], crit if also else peak, ex_usable, reserve,
+            None, False, [ex_repl], "reliability", False, False, group(["SVC-CONFIG"]))
     # 3 battery
     if ex and ex["battery_chemistry"] != "none" and ex["system_voltage_v"]:
         for b in bank_configs(cat, ex["system_voltage_v"], ex["battery_chemistry"]):
@@ -338,12 +358,17 @@ def evaluate(inp: dict, ctx: dict) -> dict:
             usable = ex_usable + b["usable"] if lfp else b["usable"]
             if not lfp and usable <= ex_usable + 1e-9:
                 continue
-            self_ = hybrid_self_use(ex_pv * gpk, load_month, day_share, usable, ex_rte) if is_hy else 0
+            rs = reserve_fix
+            self_ = hybrid_self_use(ex_gen, load_month, day_share, usable * (1 - reserve) if rs else usable, ex_rte) if is_hy else 0
             nb = monthly_bill(T, gross - self_, kw, gj) if is_hy else base_bill
             repl = ([ex_repl, {"times": replacement_times(0, life_of("lfp"), 10), "price": b["price"]}] if lfp
                     else [{"times": replacement_times(0, life_of("lead_acid"), 10), "price": b["price"]}])
-            add(f"battery-{b['skus'][0]}-{len(b['skus'])}", "battery", b["price"], 0, nb, ex["rated_w"], peak, usable, soc_typ,
-                soc_worst, False, repl, "both" if (is_hy and nb < base_bill) else "reliability", True, False, group(b["skus"]))
+            mv = peak > ex["rated_w"] >= crit
+            visit = (rs or mv) and "SVC-CONFIG" in by
+            add(f"battery-{b['skus'][0]}-{len(b['skus'])}", "battery", b["price"] + (by["SVC-CONFIG"]["price_inr"] if visit else 0), 0, nb,
+                ex["rated_w"], crit if (mv and "SVC-CONFIG" in by) else peak, usable, reserve if rs else soc_typ, None if rs else soc_worst,
+                False, repl, "both" if (is_hy and nb < base_bill) else "reliability", True, False,
+                group(b["skus"] + (["SVC-CONFIG"] if visit else [])))
     # 4 inverter upgrade
     fam = "solar_hybrid" if is_hy else "home_ups"
     if ex and ex["system_type"] != "grid_tie_solar" and ex["rated_w"] < a["inverter_headroom"] * crit:
@@ -359,7 +384,7 @@ def evaluate(inp: dict, ctx: dict) -> dict:
                 if b:
                     price += b["price"]; usable = b["usable"]; skus = skus + b["skus"]
                     repl = [{"times": replacement_times(0, life_of(ex["battery_chemistry"]), 10), "price": b["price"]}]
-            self_ = hybrid_self_use(ex_pv * gpk, load_month, day_share, usable, ex_rte) if is_hy else 0
+            self_ = hybrid_self_use(ex_gen, load_month, day_share, usable, ex_rte) if is_hy else 0
             add(f"inverter-{inv['sku']}", "inverter", price, 0, monthly_bill(T, gross - self_, kw, gj) if is_hy else base_bill,
                 inv["rated_w"], crit, usable, soc_typ, soc_worst, usable == ex_usable, repl, "reliability", True, False, group(skus))
     # 5 right-size
@@ -376,8 +401,8 @@ def evaluate(inp: dict, ctx: dict) -> dict:
                 add(f"rightsize-{u['sku']}", "system", u["price_inr"] + b["price"], 0, base_bill, u["rated_w"], peak, b["usable"],
                     soc_typ, soc_worst, False, [{"times": replacement_times(0, life_of("lead_acid"), 10), "price": b["price"]}],
                     "savings", True, False, group([u["sku"]] + b["skus"]))
-    # 6 new customers: UPS
-    if not ex:
+    # 6 backup systems: new customers and grid-tie owners
+    if not ex or is_gt:
         ups = sorted([p for p in cat if p["category"] == "home_ups" and p["residential"] and p["rated_w"] >= a["inverter_headroom"] * crit],
                      key=lambda p: p["price_inr"])[:2]
         for u in ups:
@@ -390,7 +415,7 @@ def evaluate(inp: dict, ctx: dict) -> dict:
                 group([u["sku"]] + b["skus"]))
     # 7 hybrid system
     if not ex or ex["system_type"] == "home_ups":
-        hys = sorted([p for p in cat if p["category"] == "solar_hybrid" and p["residential"]
+        hys = sorted([p for p in cat if p["category"] == "solar_hybrid" and p["residential"] and (p["max_pv_wp"] or 0) >= 1000
                       and p["rated_w"] >= a["inverter_headroom"] * max(crit, peak if ex else crit)], key=lambda p: p["price_inr"])
         if hys:
             hy = hys[0]
@@ -405,7 +430,7 @@ def evaluate(inp: dict, ctx: dict) -> dict:
                     group([hy["sku"], b["skus"][0]] + ["PV-KIT-1KW"] * kwp))
     # 8 grid-tie solar
     pv_price = by["PV-KIT-1KW"]["price_inr"]
-    for k in range(1, math.floor(min(inp["roof_kwp"], kw, 5)) + 1):
+    for k in range(1, (0 if solar_fault else math.floor(min(inp["roof_kwp"], kw, 5))) + 1):
         invs = sorted([p for p in cat if p["category"] == "grid_tie_solar" and p["max_pv_wp"] >= k * 1000], key=lambda p: p["price_inr"])
         if not invs:
             continue
@@ -421,7 +446,7 @@ def evaluate(inp: dict, ctx: dict) -> dict:
                 ex_usable, soc_typ, soc_worst, bool(ex), [ex_repl] if ex else [], "savings", False, sub,
                 group([inv["sku"]] + ["PV-KIT-1KW"] * k))
     # 9 expand hybrid
-    if is_hy and ex and ex.get("max_pv_wp"):
+    if is_hy and ex and ex.get("max_pv_wp") and not solar_fault:
         room = math.floor((ex["max_pv_wp"] - ex["pv_capacity_wp"]) / 1000)
         for k in range(1, min(room, math.floor(inp["roof_kwp"])) + 1):
             self_ = hybrid_self_use((ex_pv + k) * gpk, load_month, day_share, ex_usable, ex_rte)
@@ -458,15 +483,16 @@ def evaluate(inp: dict, ctx: dict) -> dict:
     shortlist = ["nothing"]
     if best is not None and best is not nothing:
         shortlist.append(best["id"])
-    used = {next(o for o in opts if o["id"] == i)["kind"] for i in shortlist}
+    fam_of = lambda o: "hybrid" if o["id"].startswith("hybrid-") else o["kind"]
+    used = {fam_of(next(o for o in opts if o["id"] == i)) for i in shortlist}
     rest = [o for o in opts if o["id"] not in shortlist and (inp["subsidy_confirmed"] or not o["needs_subsidy"])]
     rest = sorted(rest, key=lambda o: (-int(o["meets_needs"]), -int(o["budget_ok"]), o["cost_10y"], o["upfront"]))
     for o in rest:
         if len(shortlist) >= 4:
             break
-        if o["kind"] in used:
+        if fam_of(o) in used:
             continue
-        shortlist.append(o["id"]); used.add(o["kind"])
+        shortlist.append(o["id"]); used.add(fam_of(o))
     return {"engine_version": ENGINE_VERSION, "valid": True, "errors": errors, "warnings": warnings,
             "base_bill": jround(base_bill), "options": opts, "shortlist": shortlist,
             "recommended_id": best["id"] if best is not None else None}

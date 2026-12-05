@@ -57,7 +57,8 @@ def scenario(rng: random.Random, ctx, i):
                                "outage_shutdown_share": rng.choice([None, 0.0, 0.037, 0.05, 0.146]),
                                "soc_at_outage_median": rng.choice([None, 17.8, 65.0, 100.0]),
                                "soc_at_outage_p10": rng.choice([None, 5.0, 14.0, 80.0]),
-                               "pv_kwh_month": None}
+                               "pv_kwh_month": rng.choice([None, 0.0, 1.4, 150.0, 320.0]),
+                               "solar_fault": rng.choice([None, False, True]) if p["category"] != "home_ups" else None}
     # ~12 % deliberately invalid or incomplete
     r = rng.random()
     if r < 0.02: inp["monthly_units"] = -5

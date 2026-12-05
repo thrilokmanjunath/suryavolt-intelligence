@@ -15,7 +15,7 @@ import type {
   OptionKind, Product, Purpose, Tariff, Chemistry,
 } from "../contracts/contract";
 
-export const ENGINE_VERSION = "2.0.0";
+export const ENGINE_VERSION = "2.1.0";
 
 export interface EngineContext {
   catalogue: Product[];
@@ -34,7 +34,7 @@ export const REQUIRED_ASSUMPTIONS = [
   "inverter_efficiency", "rte_lead_acid", "rte_lfp", "life_lead_acid_years", "life_lfp_years",
   "inverter_headroom", "max_payback_months", "max_shutdown_share", "min_saving_share_10y",
   "daytime_load_share_default", "solar_yield_kwh_per_kwp", "lead_usable_per_kwh_nominal",
-  "lfp_usable_per_kwh_nominal",
+  "lfp_usable_per_kwh_nominal", "discount_rate_annual", "backup_reserve_soc",
 ] as const;
 type AKey = (typeof REQUIRED_ASSUMPTIONS)[number];
 
@@ -208,6 +208,12 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
   const m = inp.customer_type === "existing" ? inp.measured : null;
   const install = inp.install_quote_rs;
   const Y = a.solar_yield_kwh_per_kwp, gpk = Y / 12;
+  /* 10-year and 5-year costs are in today's money: bills discounted monthly, replacements at their year */
+  const dr = a.discount_rate_annual;
+  const im = Math.pow(1 + dr, 1 / 12) - 1;
+  const annuity = (n: number) => (im > 0 ? (1 - Math.pow(1 + im, -n)) / im : n);
+  const pvAt = (yr: number) => Math.pow(1 + dr, -yr);
+  const AF120 = annuity(120), AF60 = annuity(60);
   const rteOf = (c: Chemistry) => (c === "lead_acid" ? a.rte_lead_acid : a.rte_lfp);
   const lifeOf = (c: Chemistry) => (c === "lead_acid" ? a.life_lead_acid_years : a.life_lfp_years);
   const usableOf = (v: number | null, ah: number | null, c: Chemistry, soh: number | null) =>
@@ -223,8 +229,13 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
   const exUsable = ex ? usableOf(ex.system_voltage_v, ex.battery_capacity_ah, ex.battery_chemistry, ex.soh_pct) : 0;
   const exPv = ex ? (ex.pv_capacity_wp || 0) / 1000 : 0;
   const isHy = !!ex && ex.system_type === "solar_hybrid";
+  const isGt = !!ex && ex.system_type === "grid_tie_solar";
+  const exRated = ex && !isGt ? ex.rated_w : 0;            // a grid-tie inverter switches off in a cut
+  /* Fleet confirmed the panels are not producing: count the solar actually measured, never the rating */
+  const solarFault = !!ex && !!m && m.solar_fault === true && exPv > 0 && ex.system_type !== "home_ups";
+  const exGen = solarFault ? Math.max(0, m && isNum(m.pv_kwh_month) ? m.pv_kwh_month : 0) : exPv * gpk;
   const exRte = ex ? rteOf(ex.battery_chemistry) : 1;
-  const exSelf = isHy ? hybridSelfUse(exPv * gpk, loadMonth, dayShare, exUsable, exRte) : 0;
+  const exSelf = isHy ? hybridSelfUse(exGen, loadMonth, dayShare, exUsable, exRte) : 0;
   const gross = units + exSelf;      // the bill is AFTER existing solar: add it back once, never twice
   const baseBill = monthlyBill(T, units, kw, gj);
 
@@ -239,7 +250,7 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
   interface Spec {
     id: string; kind: OptionKind; title: string; summary: string; items: LineItem[]; checks: Check[];
     hardware: number; subsidy: number; newBill: number; ratedW: number; loadW: number;
-    usable: number; socT: number; socW: number | null; sameBattery: boolean;
+    usable: number; socT: number; socW: number | null; socKind?: "OBSERVED" | "ASSUMED"; sameBattery: boolean;
     repl: { times: number[]; price: number }[]; purpose: Purpose; needsInstall: boolean;
     needsSubsidy: boolean; flags: string[]; notes: string[]; extra: BreakdownRow[];
   }
@@ -247,9 +258,10 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
     const installCost = s.needsInstall && isNum(install) ? install : 0;
     const upfront = s.hardware - s.subsidy + installCost;
     const r10 = s.repl.reduce((acc, r) => acc + r.times.filter((t) => t < 10).length * r.price, 0);
-    const r5 = s.repl.reduce((acc, r) => acc + r.times.filter((t) => t < 5).length * r.price, 0);
-    const cost10 = upfront + 120 * s.newBill + r10;
-    const cost5 = upfront + 60 * s.newBill + r5;
+    const pv10 = s.repl.reduce((acc, r) => acc + r.times.filter((t) => t < 10).reduce((q, t) => q + pvAt(t) * r.price, 0), 0);
+    const pv5 = s.repl.reduce((acc, r) => acc + r.times.filter((t) => t < 5).reduce((q, t) => q + pvAt(t) * r.price, 0), 0);
+    const cost10 = upfront + AF120 * s.newBill + pv10;
+    const cost5 = upfront + AF60 * s.newBill + pv5;
     const hrs = s.ratedW ? (s.usable * a.inverter_efficiency * s.socT) / (crit / 1000) : 0;
     const hrsW = s.ratedW && s.socW !== null ? (s.usable * a.inverter_efficiency * s.socW) / (crit / 1000) : null;
     const change = s.newBill - baseBill;
@@ -270,9 +282,10 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
       { label: "Hardware at catalogue price", value: round0(s.hardware), unit: "Rs", kind: "EXTERNAL" },
       ...(s.subsidy ? [{ label: "PM Surya Ghar subsidy", value: -round0(s.subsidy), unit: "Rs", kind: "EXTERNAL" as const }] : []),
       ...(s.needsInstall ? [{ label: isNum(install) ? "Installation quote" : "Installation (not quoted, excluded)", value: round0(installCost), unit: "Rs", kind: isNum(install) ? "SCENARIO" as const : "ASSUMED" as const }] : []),
-      { label: "Battery replacements in 10 years", value: round0(r10), unit: "Rs", kind: "ASSUMED" },
+      { label: "Battery replacements in 10 years (as paid)", value: round0(r10), unit: "Rs", kind: "ASSUMED" },
+      { label: "Discount rate for 10-year cost (today's money)", value: round1(dr * 100), unit: "% a year", kind: "ASSUMED" },
       ...(s.ratedW ? [{ label: "Usable battery energy", value: round1(s.usable * 10) / 10, unit: "kWh", kind: "CALCULATED" as const },
-        { label: "Charge at outage start (typical)", value: round0(s.socT * 100), unit: "%", kind: (m && s.socT !== 1 ? "OBSERVED" : "ASSUMED") as "OBSERVED" | "ASSUMED" }] : []),
+        { label: "Charge at outage start (typical)", value: round0(s.socT * 100), unit: "%", kind: s.socKind ?? ((m && s.socT !== 1 ? "OBSERVED" : "ASSUMED") as "OBSERVED" | "ASSUMED") }] : []),
       ...s.extra,
     ];
     opts.push({
@@ -282,6 +295,7 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
       cost_5y: round0(cost5), cost_10y: round0(cost10), replacement_10y: round0(r10),
       extra_10y_vs_nothing: 0,
       backup_hours: s.ratedW ? round1(hrs) : null, backup_hours_worst: hrsW === null ? null : round1(hrsW),
+      backup_minutes: s.ratedW ? round0(hrs * 60) : null, backup_minutes_worst: hrsW === null ? null : round0(hrsW * 60),
       outage_coverage: s.ratedW ? round3(outageCoverage(hrs, dur)) : null,
       power_ok: powerOk, backup_ok: backupOk, budget_ok: upfront <= inp.budget_rs, meets_needs: powerOk && backupOk,
       needs_subsidy: s.needsSubsidy, review_flags: s.flags, notes, breakdown,
@@ -298,7 +312,7 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
   /* 1. Buy nothing */
   if (ex) {
     add({ id: "nothing", kind: "nothing", title: "Keep what you have", summary: "Your current system, as measured.",
-      items: [], checks: [], hardware: 0, subsidy: 0, newBill: baseBill, ratedW: ex.rated_w, loadW: peak,
+      items: [], checks: [], hardware: 0, subsidy: 0, newBill: baseBill, ratedW: exRated, loadW: peak,
       usable: exUsable, socT: socTyp, socW: socWorst, sameBattery: true, repl: [exRepl], purpose: "none",
       needsInstall: false, needsSubsidy: false, flags: [],
       notes: ex.battery_chemistry === "lead_acid" ? ["Lead-acid health cannot be measured remotely; real backup may be shorter."] : [],
@@ -309,8 +323,37 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
       socW: null, sameBattery: false, repl: [], purpose: "none", needsInstall: false, needsSubsidy: false, flags: [], notes: [], extra: [] });
   }
 
+  /* 1b. Fix: panels Fleet confirmed are not producing. Repair before selling any solar. */
+  if (ex && solarFault && bySku["SVC-CONFIG"]) {
+    const expGen = exPv * gpk;
+    const extra: BreakdownRow[] = [
+      { label: "Solar measured now", value: round0(exGen), unit: "kWh/month", kind: "OBSERVED" },
+      { label: "Solar expected when working", value: round0(expGen), unit: "kWh/month", kind: "CALCULATED" }];
+    let nb: number;
+    if (isHy) {
+      const self = hybridSelfUse(expGen, loadMonth, dayShare, exUsable, exRte);
+      nb = monthlyBill(T, gross - self, kw, gj);
+      extra.push(selfRow(self));
+    } else {
+      const restored = Math.max(0, expGen - exGen);
+      const net = units - restored;
+      const exportKwh = Math.max(0, -net);
+      const credit = exportKwh * exportRate(T, exPv, false);
+      nb = monthlyBill(T, Math.max(0, net), kw, gj) - credit;
+      extra.push({ label: "Exported (credited)", value: round0(exportKwh), unit: "kWh/month", kind: "CALCULATED" });
+    }
+    add({ id: "fix-solar", kind: "fix", title: "Repair visit: get your panels producing again",
+      summary: `Your ${exPv} kWp of panels made about ${round0(exGen)} kWh a month; working, they would make about ${round0(expGen)}.`,
+      items: [item("SVC-CONFIG")],
+      checks: [{ label: "Fleet alert: solar not producing", ok: true, note: "near-zero output across 12 months of telemetry" }],
+      hardware: bySku["SVC-CONFIG"].price_inr, subsidy: 0, newBill: nb, ratedW: exRated, loadW: peak,
+      usable: exUsable, socT: socTyp, socW: socWorst, sameBattery: true, repl: [exRepl], purpose: "savings",
+      needsInstall: false, needsSubsidy: false, flags: ["Price covers the diagnostic visit; any parts are quoted on site"],
+      notes: ["Fix this before buying more solar: any solar purchase depends on it."], extra });
+  }
+
   /* 2. Fix: take heavy appliances off the backup circuit */
-  if (ex && peak > ex.rated_w && ex.rated_w >= crit && bySku["SVC-CONFIG"]) {
+  if (ex && !isGt && peak > ex.rated_w && ex.rated_w >= crit && bySku["SVC-CONFIG"]) {
     add({ id: "fix-loads", kind: "fix", title: "Move heavy appliances off backup",
       summary: `Peak use ${round0(peak)} W is above the ${round0(ex.rated_w)} W rating; your must-run load fits.`,
       items: [item("SVC-CONFIG")], checks: [{ label: "Must-run load fits the inverter", ok: true, note: `${round0(crit)} W of ${round0(ex.rated_w)} W` }],
@@ -320,27 +363,30 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
       notes: isHy ? ["Moving daytime appliances off the inverter can reduce how much solar the home uses."] : [], extra: [] });
   }
 
-  /* 2b. Settings: the battery is nearly empty when cuts start (daily solar cycling drains it).
-   *     Letting the grid top it up gives the charge level observed on peer hybrids that already
-   *     do this, at the cost of storing less solar (bill computed with direct solar use only). */
-  const topT = optA(ctx.assumptions, "hybrid_gridfirst_soc_median");
-  const topW = optA(ctx.assumptions, "hybrid_gridfirst_soc_p10");
+  /* 2b. Settings: the battery is nearly empty when cuts start because it runs the house every
+   *     evening (solar-first). A backup reserve stops it at a set charge and keeps that for cuts.
+   *     The reserve is a technician's setting (ASSUMED), not a peer measurement. Peer hybrids that
+   *     only let the grid charge, without a reserve, still start cuts nearly empty (shown for context). */
+  const reserve = a.backup_reserve_soc;
+  const topT = optA(ctx.assumptions, "hybrid_topup_soc_median");
   const exHrs = ex ? (exUsable * a.inverter_efficiency * socTyp) / (crit / 1000) : 0;
-  if (ex && isHy && m && topT !== null && topT / 100 > socTyp && exHrs * 60 < need && ex.charger_priority !== "solar_and_utility" && bySku["SVC-CONFIG"]) {
+  const reserveFix = !!ex && isHy && !!m && reserve > socTyp && exHrs * 60 < need && !!bySku["SVC-CONFIG"];
+  if (ex && reserveFix) {
     const alsoLoads = peak > ex.rated_w && ex.rated_w >= crit;
-    const direct = hybridSelfUse(exPv * gpk, loadMonth, dayShare, 0, exRte);
+    const self = hybridSelfUse(exGen, loadMonth, dayShare, exUsable * (1 - reserve), exRte);
     add({ id: alsoLoads ? "fix-settings-loads" : "fix-settings", kind: "fix",
-      title: alsoLoads ? "Settings visit: grid top-up and move heavy appliances off backup" : "Settings visit: let the grid top up the battery",
-      summary: `Your battery holds about ${round0(socTyp * 100)}% when cuts start. Homes whose hybrids let the grid keep the battery charged hold about ${round0(topT)}%.`,
+      title: alsoLoads ? "Settings visit: keep a backup reserve and move heavy appliances off backup" : "Settings visit: keep a backup reserve",
+      summary: `Your battery holds about ${round0(socTyp * 100)}% when cuts start because it runs the house every evening. A ${round0(reserve * 100)}% backup reserve keeps that much for cuts.`,
       items: [item("SVC-CONFIG")],
-      checks: [{ label: "Charger setting allows grid charging", ok: true, note: `now ${ex.charger_priority ?? "not recorded"}` },
+      checks: [{ label: "Backup reserve set on the inverter", ok: true, note: `${round0(reserve * 100)}%; technician confirms the model supports it` },
                ...(alsoLoads ? [{ label: "Must-run load fits the inverter", ok: true, note: `${round0(crit)} W of ${round0(ex.rated_w)} W` }] : [])],
-      hardware: bySku["SVC-CONFIG"].price_inr, subsidy: 0, newBill: monthlyBill(T, gross - direct, kw, gj), ratedW: ex.rated_w,
-      loadW: alsoLoads ? crit : peak, usable: exUsable, socT: topT / 100, socW: topW === null ? null : topW / 100, sameBattery: false,
+      hardware: bySku["SVC-CONFIG"].price_inr, subsidy: 0, newBill: monthlyBill(T, gross - self, kw, gj), ratedW: ex.rated_w,
+      loadW: alsoLoads ? crit : peak, usable: exUsable, socT: reserve, socW: null, socKind: "ASSUMED", sameBattery: false,
       repl: [exRepl], purpose: "reliability", needsInstall: false, needsSubsidy: false,
-      flags: ["Technician to confirm the setting on site; peer charge levels are from other homes"],
-      notes: ["Less solar is stored for the evening, so the bill may rise slightly."],
-      extra: [selfRow(direct), { label: "Charge at outage start, grid-charged peer hybrids (small peer group)", value: round0(topT), unit: "%", kind: "OBSERVED" }] });
+      flags: ["Technician to confirm the inverter supports a backup reserve and set it on site"],
+      notes: ["The battery covers less of the evening, so the bill may rise slightly.",
+              "Assumes cuts are not back to back: a second cut before the grid recharges the battery starts lower."],
+      extra: [selfRow(self), ...(topT !== null ? [{ label: "Charge at cut start, homes that let the grid charge but keep no reserve", value: round0(topT), unit: "%", kind: "OBSERVED" as const }] : [])] });
   }
 
   /* 3. Battery: replace (lead-acid) or add a module (LFP) on the existing inverter */
@@ -349,27 +395,39 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
       const lfp = ex.battery_chemistry === "lfp";
       const usable = lfp ? exUsable + b.usable : b.usable;
       if (!lfp && usable <= exUsable + 1e-9) continue;
-      const self = isHy ? hybridSelfUse(exPv * gpk, loadMonth, dayShare, usable, exRte) : 0;
+      /* a battery that is nearly empty when cuts start gets the backup reserve set at the same visit */
+      const rs = reserveFix;
+      const mv = peak > ex.rated_w && ex.rated_w >= crit;      // heavy appliances moved off backup at the same visit
+      const visit = rs || mv;
+      const self = isHy ? hybridSelfUse(exGen, loadMonth, dayShare, rs ? usable * (1 - reserve) : usable, exRte) : 0;
       const nb = isHy ? monthlyBill(T, gross - self, kw, gj) : baseBill;
       const repl = lfp ? [exRepl, { times: replacementTimes(0, lifeOf("lfp"), 10), price: b.price }]
                        : [{ times: replacementTimes(0, lifeOf("lead_acid"), 10), price: b.price }];
       add({ id: `battery-${b.skus[0]}-${b.skus.length}`, kind: "battery",
-        title: lfp ? `Add a ${b.usable.toFixed(2)} kWh battery module` : `Replace battery with ${b.skus.length} x ${bySku[b.skus[0]].product_name}`,
-        summary: lfp ? "More backup and less wasted solar." : "More backup on your current inverter.",
-        items: group(b.skus),
+        title: (lfp ? `Add a ${b.usable.toFixed(2)} kWh battery module` : `Replace battery with ${b.skus.length} x ${bySku[b.skus[0]].product_name}`)
+          + (rs && mv ? ", keep a backup reserve and move heavy appliances off backup" : rs ? " and keep a backup reserve" : mv ? " and move heavy appliances off backup" : ""),
+        summary: rs ? `More battery, with a ${round0(reserve * 100)}% reserve kept for cuts instead of running the house every evening.`
+          : lfp ? "More backup and less wasted solar." : "More backup on your current inverter.",
+        items: group(visit ? [...b.skus, "SVC-CONFIG"] : b.skus),
         checks: [{ label: "Battery voltage matches inverter", ok: true, note: `${ex.system_voltage_v} V` },
-                 { label: "Same battery chemistry", ok: true, note: lfp ? "LFP with BMS" : "Lead-acid" }],
-        hardware: b.price, subsidy: 0, newBill: nb, ratedW: ex.rated_w, loadW: peak, usable, socT: socTyp, socW: socWorst,
+                 { label: "Same battery chemistry", ok: true, note: lfp ? "LFP with BMS" : "Lead-acid" },
+                 ...(rs ? [{ label: "Backup reserve set on the inverter", ok: true, note: `${round0(reserve * 100)}%; set during installation` }] : []),
+                 ...(mv ? [{ label: "Must-run load fits the inverter", ok: true, note: `${round0(crit)} W of ${round0(ex.rated_w)} W` }] : [])],
+        hardware: b.price + (visit && bySku["SVC-CONFIG"] ? bySku["SVC-CONFIG"].price_inr : 0), subsidy: 0, newBill: nb, ratedW: ex.rated_w,
+        loadW: mv && bySku["SVC-CONFIG"] ? crit : peak, usable,
+        socT: rs ? reserve : socTyp, socW: rs ? null : socWorst, socKind: rs ? "ASSUMED" : undefined,
         sameBattery: false, repl, purpose: isHy && nb < baseBill ? "both" : "reliability", needsInstall: true, needsSubsidy: false,
-        flags: lfp ? ["Technician to confirm the new module pairs with the existing BMS"] : [], notes: [],
+        flags: [...(lfp ? ["Technician to confirm the new module pairs with the existing BMS"] : []),
+                ...(rs ? ["Technician sets the backup reserve during installation"] : [])],
+        notes: rs ? ["Assumes cuts are not back to back: a second cut before the grid recharges the battery starts lower."] : [],
         extra: isHy ? [selfRow(self)] : [] });
     }
   }
 
   /* 4. Inverter upgrade when the must-run load itself is too big */
-  const fam = isHy ? "solar_hybrid" : "home_ups";
+  const invFam = isHy ? "solar_hybrid" : "home_ups";
   if (ex && ex.system_type !== "grid_tie_solar" && ex.rated_w < a.inverter_headroom * crit) {
-    const inv = cat.filter((p) => p.category === fam && p.residential && p.rated_w > ex.rated_w && p.rated_w >= a.inverter_headroom * crit
+    const inv = cat.filter((p) => p.category === invFam && p.residential && p.rated_w > ex.rated_w && p.rated_w >= a.inverter_headroom * crit
       && (!isHy || p.max_pv_wp >= (ex.pv_capacity_wp || 0))).sort((x, y) => x.price_inr - y.price_inr)[0];
     if (inv) {
       let price = inv.price_inr, usable = exUsable, skus = [inv.sku], repl = [exRepl];
@@ -380,7 +438,7 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
         if (b) { price += b.price; usable = b.usable; skus = skus.concat(b.skus); repl = [{ times: replacementTimes(0, lifeOf(ex.battery_chemistry), 10), price: b.price }];
           notes.push(`Battery voltage changes from ${ex.system_voltage_v} V to ${inv.system_voltage_v} V, so the battery is replaced too.`); }
       }
-      const self = isHy ? hybridSelfUse(exPv * gpk, loadMonth, dayShare, usable, exRte) : 0;
+      const self = isHy ? hybridSelfUse(exGen, loadMonth, dayShare, usable, exRte) : 0;
       add({ id: `inverter-${inv.sku}`, kind: "inverter", title: `Upgrade to ${inv.product_name}`,
         summary: "Carries your must-run load with headroom.", items: group(skus),
         checks: [{ label: `Rating covers must-run x ${a.inverter_headroom}`, ok: true, note: `${inv.rated_w} W >= ${round0(a.inverter_headroom * crit)} W` }],
@@ -410,8 +468,8 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
     }
   }
 
-  /* 6. New customers: backup systems */
-  if (!ex) {
+  /* 6. Backup systems: new customers, and grid-tie owners (their inverter has no battery) */
+  if (!ex || isGt) {
     const ups = cat.filter((p) => p.category === "home_ups" && p.residential && p.rated_w >= a.inverter_headroom * crit)
       .sort((x, y) => x.price_inr - y.price_inr).slice(0, 2);
     for (const u of ups) {
@@ -431,7 +489,8 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
 
   /* 7. Hybrid system (UPS owners and new customers) */
   if (!ex || ex.system_type === "home_ups") {
-    const hy = cat.filter((p) => p.category === "solar_hybrid" && p.residential && p.rated_w >= a.inverter_headroom * Math.max(crit, ex ? peak : crit))
+    const hy = cat.filter((p) => p.category === "solar_hybrid" && p.residential && p.max_pv_wp >= 1000
+      && p.rated_w >= a.inverter_headroom * Math.max(crit, ex ? peak : crit))
       .sort((x, y) => x.price_inr - y.price_inr)[0];
     if (hy) {
       const b = bankConfigs(cat, hy.system_voltage_v, "lfp")[0];
@@ -454,7 +513,7 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
 
   /* 8. Grid-tie rooftop solar (bill savings, no backup) */
   const pvPrice = bySku["PV-KIT-1KW"].price_inr;
-  for (let k = 1; k <= Math.floor(Math.min(inp.roof_kwp, kw, 5)); k++) {
+  for (let k = 1; !solarFault && k <= Math.floor(Math.min(inp.roof_kwp, kw, 5)); k++) {
     const inv = cat.filter((p) => p.category === "grid_tie_solar" && p.max_pv_wp >= k * 1000).sort((x, y) => x.price_inr - y.price_inr)[0];
     if (!inv) continue;
     for (const sub of [false, true]) {
@@ -481,7 +540,7 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
   }
 
   /* 9. Add panels to an existing hybrid */
-  if (isHy && ex && ex.max_pv_wp) {
+  if (isHy && ex && ex.max_pv_wp && !solarFault) {
     const room = Math.floor((ex.max_pv_wp - ex.pv_capacity_wp) / 1000);
     for (let k = 1; k <= Math.min(room, Math.floor(inp.roof_kwp)); k++) {
       const self = hybridSelfUse((exPv + k) * gpk, loadMonth, dayShare, exUsable, exRte);
@@ -518,7 +577,7 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
     const closest = [...opts].filter((o) => o.meets_needs).sort((x, y) => x.upfront - y.upfront)[0];
     headline = "Nothing fits both your must-run load and your budget.";
     if (closest) reasons.push(`The cheapest option that meets your needs costs Rs ${closest.upfront.toLocaleString("en-IN")}, ${(closest.upfront - inp.budget_rs).toLocaleString("en-IN")} over budget.`);
-    else reasons.push("No catalogue option carries this must-run load for the backup time needed. Reduce the must-run list or the backup time.");
+    else reasons.push(`None of the options we can offer keeps ${round0(crit)} W on for ${round0(need)} minutes. Reduce the must-run list or the backup time, or ask for a custom design.`);
   } else if (best === nothing) {
     headline = ex ? "Keep what you have. Nothing pays for itself or is needed." : "Buy nothing for now.";
     if (ex) reasons.push(`Your system carries ${round0(crit)} W through ${round0(need)}-minute cuts, which covers ${Math.round((nothing.outage_coverage ?? 0) * 100)}% of cuts in ${inp.area}.`);
@@ -527,7 +586,9 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
   } else {
     headline = best.title;
     if (!nothing.meets_needs) {
-      if (!nothing.power_ok) reasons.push(ex ? `Your current setup trips: measured peak ${round0(peak)} W is above its ${round0(ex.rated_w)} W rating.` : "Without a system nothing stays on during a cut.");
+      if (!nothing.power_ok) reasons.push(!ex ? "Without a system nothing stays on during a cut."
+        : isGt ? "Your grid-tie solar has no battery, so it switches off during every cut."
+        : `Your current setup trips: measured peak ${round0(peak)} W is above its ${round0(ex.rated_w)} W rating.`);
       if (ex && !nothing.backup_ok) {
         if (shut > a.max_shutdown_share) reasons.push(`${Math.round(shut * 100)}% of your measured cuts ended with the battery empty.`);
         else if (socTyp < 0.5) reasons.push(`Your battery typically holds only ${round0(socTyp * 100)}% when a cut starts, so it lasts about ${nothing.backup_hours} h; cuts here need ${round0(need)} minutes.`);
@@ -536,21 +597,24 @@ export function evaluate(inp: AdvisorInput, ctx: EngineContext): AdvisorResult {
     }
     if (best.id.startsWith("rightsize") && ex) reasons.push(`Your unit is rated ${round0(ex.rated_w)} W but your measured peak is ${round0(peak)} W; a smaller pure-sine unit carries it with headroom.`);
     if (best.purpose === "savings" && best.payback_months !== null) reasons.push(`Pays back in about ${Math.round(best.payback_months)} months, then saves Rs ${(-best.monthly_change).toLocaleString("en-IN")} a month.`);
-    else if (best.extra_10y_vs_nothing > 0) reasons.push(`Costs Rs ${best.extra_10y_vs_nothing.toLocaleString("en-IN")} more over 10 years than doing nothing: this buys reliability, not savings.`);
-    else if (best.extra_10y_vs_nothing < 0) reasons.push(`Over 10 years it costs Rs ${(-best.extra_10y_vs_nothing).toLocaleString("en-IN")} less than keeping what you have.`);
+    else if (best.extra_10y_vs_nothing > 0) reasons.push(`Costs Rs ${best.extra_10y_vs_nothing.toLocaleString("en-IN")} more over 10 years than doing nothing (in today's money): this buys reliability, not savings.`);
+    else if (best.extra_10y_vs_nothing < 0) reasons.push(`Over 10 years it costs Rs ${(-best.extra_10y_vs_nothing).toLocaleString("en-IN")} less than keeping what you have (in today's money).`);
     if (best.backup_hours !== null) reasons.push(`Keeps ${round0(crit)} W on for about ${best.backup_hours} h, covering ${Math.round((best.outage_coverage ?? 0) * 100)}% of cuts in ${inp.area}.`);
   }
 
   /* shortlist: at most 4, always "nothing", recommended next, then the best of other kinds */
+  if (solarFault) reasons.unshift("Fleet telemetry shows your panels produced almost nothing for a year, so no solar purchase is offered until they are repaired.");
   const shortlist: string[] = ["nothing"];
   if (best && best !== nothing) shortlist.push(best.id);
-  const usedKinds = new Set(shortlist.map((id) => opts.find((o) => o.id === id)!.kind));
+  /* one slot per family; a hybrid (solar + backup) is its own family, not just another "system" */
+  const fam = (o: AdvisorOption) => (o.id.startsWith("hybrid-") ? "hybrid" : o.kind);
+  const usedKinds = new Set(shortlist.map((id) => fam(opts.find((o) => o.id === id)!)));
   const rest = opts.filter((o) => !shortlist.includes(o.id) && (inp.subsidy_confirmed || !o.needs_subsidy))
     .sort((x, y) => Number(y.meets_needs) - Number(x.meets_needs) || Number(y.budget_ok) - Number(x.budget_ok) || x.cost_10y - y.cost_10y || x.upfront - y.upfront);
   for (const o of rest) {
     if (shortlist.length >= 4) break;
-    if (usedKinds.has(o.kind)) continue;
-    shortlist.push(o.id); usedKinds.add(o.kind);
+    if (usedKinds.has(fam(o))) continue;
+    shortlist.push(o.id); usedKinds.add(fam(o));
   }
   return { engine_version: ENGINE_VERSION, valid: true, errors, warnings, base_bill: round0(baseBill), options: opts,
     shortlist, recommended_id: best ? best.id : null, headline, reasons };

@@ -213,6 +213,13 @@
            "number",
            "null"
           ]
+         },
+         "solar_fault": {
+          "type": [
+           "boolean",
+           "null"
+          ],
+          "description": "Fleet confirmed the panels are not producing"
          }
         },
         "required": [

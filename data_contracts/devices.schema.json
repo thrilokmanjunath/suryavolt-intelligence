@@ -360,6 +360,20 @@
      },
      "faults_reported": {
       "type": "boolean"
+     },
+     "outage_load_median_w": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Median load carried while the grid was down"
+     },
+     "outage_load_p90_w": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "90th-percentile load carried while the grid was down"
      }
     },
     "required": [
@@ -425,6 +439,13 @@
    },
    "last_valid_observation": {
     "type": "string"
+   },
+   "open_alert_codes": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "Codes of this unit's open alerts (lets the advisor respect Fleet findings)"
    }
   },
   "required": [
@@ -457,7 +478,8 @@
    "anomaly",
    "open_alerts",
    "max_severity",
-   "last_valid_observation"
+   "last_valid_observation",
+   "open_alert_codes"
   ],
   "additionalProperties": false
  },

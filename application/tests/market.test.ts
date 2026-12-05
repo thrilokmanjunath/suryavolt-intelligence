@@ -27,4 +27,14 @@ describe("market re-weighting", () => {
     const w = Object.fromEntries(model.indicators.map((i) => [i.key, 0]));
     for (const v of scoreAreas(areas, w).values()) expect(v).toBe(0);
   });
+
+  it("gives equal displayed scores the same rank instead of an invented order", () => {
+    const only = Object.fromEntries(Object.keys(defaultWeights(model)).map((k) => [k, 0]));
+    const mismatchKey = Object.keys(only).find((k) => k.includes("mismatch"));
+    if (!mismatchKey) return;
+    const ranked = rankAreas(areas, { ...only, [mismatchKey]: 1 });
+    const distinct = new Set(ranked.map((r) => Math.round(r.score)));
+    expect(new Set(ranked.map((r) => r.rank)).size).toBe(distinct.size);
+    for (const r of ranked) if (r.tied) expect(ranked.filter((x) => x.rank === r.rank).length).toBeGreaterThan(1);
+  });
 });

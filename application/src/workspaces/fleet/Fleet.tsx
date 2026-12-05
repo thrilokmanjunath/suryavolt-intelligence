@@ -55,7 +55,7 @@ export default function Fleet() {
       <PageHeader
         title="Fleet intelligence"
         what={`${plural(devices.length, "connected unit")} across ${areas.length} areas, checked against engineering rules, each home's own baseline and a pattern model. Every alert lists the readings behind it.`}
-        why={`${plural(sev3, "home")} should be called this week, before the customer notices. ${tech} need a technician; the rest can be handled by phone.`}
+        why={`${plural(sev3, "home")} should be called this week, before the customer notices. ${tech} need a technician; the rest can be handled by phone. Urgency is judged as of the last reading, ${dataEnd(data?.manifest)}: refresh the telemetry before acting on it later.`}
         next="Work down the queue. Open a unit to see its 12-month history and evidence, then approve, change or reject the proposed action."
       />
 
@@ -180,4 +180,11 @@ function FilterSelect({ label, value, onChange, options, labels }: { label: stri
       </Select>
     </div>
   );
+}
+
+/** Last day of telemetry, e.g. "30 April 2026" (urgency is relative to this, not to today). */
+function dataEnd(m: unknown): string {
+  const end = (m as { window?: { end?: string } } | undefined)?.window?.end;
+  const d = end ? new Date(end.replace(" ", "T")) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "the end of the data";
 }

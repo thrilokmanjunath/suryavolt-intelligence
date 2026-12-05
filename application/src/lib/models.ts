@@ -20,11 +20,17 @@ export function summariseModels(raw: unknown): ModelSummary[] {
   }
   const an = raw.anomaly;
   if (isObj(an)) {
-    const t = n(an.test_auroc_iforest), z = n(an.test_auroc_robust_z);
+    const t = n(an.test_auroc_iforest), z = n(an.test_auroc_robust_z), v = n(an.val_auroc);
+    const pc = isObj(an.per_code_test) ? (an.per_code_test as Obj) : {};
+    const zWins = Object.entries(pc).filter(([, s]) => isObj(s) && Number(s.robust_z_auroc) > Number(s.iforest_auroc))
+      .map(([code, s]) => `${code.toUpperCase()} (${n((s as Obj).robust_z_auroc)} vs ${n((s as Obj).iforest_auroc)})`);
     out.push({
       name: String(an.name ?? "Anomaly detector"),
       what: "Flags days that look unusual for that particular home. Fault codes are kept out of its inputs so they can be used to check it.",
-      check: t ? `On held-out months it separates days with unit-raised faults at AUROC ${t}${z ? ` against ${z} for a simple z-score` : ""}. A secondary signal, never a verdict on its own.` : null,
+      check: t ? `Weak. On held-out months it separates days with unit-raised faults at AUROC ${t}${z ? ` (a simple z-score: ${z})` : ""}`
+        + `${v ? `; on the validation months used for tuning it scored only ${v}, close to chance` : ""}.`
+        + `${zWins.length ? ` The simple z-score is better for ${zWins.join(" and ")}.` : ""}`
+        + " A secondary signal that never raises an alert on its own." : null,
     });
   }
   const ar = raw.archetypes;
@@ -43,7 +49,7 @@ export function summariseModels(raw: unknown): ModelSummary[] {
     out.push({
       name: String(dg.name ?? "Battery wear drivers"),
       what: `Explains why some lithium batteries lose health faster than others across ${String(dg.n_units ?? "")} units.${sp ? ` Strongest link: ${String(sp.label ?? sp.driver).toLowerCase()} (rank correlation ${n(sp.spearman_rho)}).` : ""}`,
-      check: r2 ? `Leave-one-out R² ${r2}. Explanatory, not a forecast of failure.` : (dg.caveat ? String(dg.caveat) : null),
+      check: r2 ? `Nested leave-one-out R² ${r2} (the penalty is re-chosen inside each fold, so the held-out battery never influences it). ${String(dg.n_units ?? "A few")} units: explanatory, not a forecast of failure.` : (dg.caveat ? String(dg.caveat) : null),
     });
   }
   return out;

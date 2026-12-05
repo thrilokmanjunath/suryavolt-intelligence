@@ -56,6 +56,8 @@ ADVISOR = {
     "max_shutdown_share": 0.05,
     "daytime_load_share_default": 0.45,
     "tariff_escalation": 0.0,
+    "discount_rate_annual": 0.08,
+    "backup_reserve_soc": 0.50,
 }
 
 ASSUMPTIONS = [
