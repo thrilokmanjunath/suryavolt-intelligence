@@ -1,0 +1,34 @@
+# dependencies and builds
+node_modules/
+application/dist/
+application/dist-offline/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+.vercel/
+
+# secrets and local environment
+.env
+.env.*
+!.env.example
+
+# raw data is never committed (read-only source, supplied separately)
+silent_fleet_data/
+*.parquet
+
+# OS and editor noise
+.DS_Store
+*.swp
+
+# generated test artefacts
+tests/e2e/out/
+presentation/template/unpacked/
+presentation/template/*.jpg
+presentation/template/*.pdf
+
+# coordination notes from build agents
+exports/*_STATUS.md
+
+# contains installation coordinates: kept locally, never published
+v1/outputs/household_fingerprint.csv

@@ -1,0 +1,265 @@
+{
+ "type": "array",
+ "minItems": 4,
+ "items": {
+  "type": "object",
+  "properties": {
+   "id": {
+    "type": "string"
+   },
+   "label": {
+    "type": "string"
+   },
+   "why": {
+    "type": "string"
+   },
+   "input": {
+    "type": "object",
+    "properties": {
+     "customer_type": {
+      "enum": [
+       "existing",
+       "new"
+      ]
+     },
+     "area": {
+      "type": "string"
+     },
+     "appliances": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "watts": {
+         "type": "number",
+         "minimum": 0
+        },
+        "qty": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "must_run": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "watts",
+        "qty",
+        "must_run"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "critical_load_w": {
+      "type": "number"
+     },
+     "backup_minutes_needed": {
+      "type": "number"
+     },
+     "monthly_units": {
+      "type": "number"
+     },
+     "sanctioned_kw": {
+      "type": "number"
+     },
+     "gj_entitlement": {
+      "type": "number"
+     },
+     "roof_kwp": {
+      "type": "number"
+     },
+     "budget_rs": {
+      "type": "number"
+     },
+     "subsidy_confirmed": {
+      "type": "boolean"
+     },
+     "install_quote_rs": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "existing": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "sku": {
+          "type": "string"
+         },
+         "system_type": {
+          "type": "string"
+         },
+         "rated_w": {
+          "type": "number"
+         },
+         "system_voltage_v": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "battery_chemistry": {
+          "type": "string"
+         },
+         "battery_capacity_ah": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "battery_age_years": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "soh_pct": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "pv_capacity_wp": {
+          "type": "number"
+         },
+         "max_pv_wp": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "charger_priority": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "sku",
+         "system_type",
+         "rated_w",
+         "system_voltage_v",
+         "battery_chemistry",
+         "battery_capacity_ah",
+         "battery_age_years",
+         "soh_pct",
+         "pv_capacity_wp",
+         "max_pv_wp"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "measured": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "device_id": {
+          "type": "string"
+         },
+         "circuit_kwh_month": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "daytime_load_share": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "peak_load_w": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "outage_shutdown_share": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "soc_at_outage_median": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "soc_at_outage_p10": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "pv_kwh_month": {
+          "type": [
+           "number",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "device_id",
+         "circuit_kwh_month",
+         "daytime_load_share",
+         "peak_load_w",
+         "outage_shutdown_share",
+         "soc_at_outage_median",
+         "soc_at_outage_p10",
+         "pv_kwh_month"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "customer_type",
+     "area",
+     "appliances",
+     "critical_load_w",
+     "backup_minutes_needed",
+     "monthly_units",
+     "sanctioned_kw",
+     "gj_entitlement",
+     "roof_kwp",
+     "budget_rs",
+     "subsidy_confirmed",
+     "install_quote_rs",
+     "existing",
+     "measured"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "required": [
+   "id",
+   "label",
+   "why",
+   "input"
+  ],
+  "additionalProperties": false
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/demos.schema.json"
+}

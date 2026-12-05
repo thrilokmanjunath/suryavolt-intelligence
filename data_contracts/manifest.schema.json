@@ -1,0 +1,120 @@
+{
+ "type": "object",
+ "properties": {
+  "contract_version": {
+   "const": "2.0"
+  },
+  "pipeline_version": {
+   "type": "string"
+  },
+  "generated_at": {
+   "type": "string"
+  },
+  "window": {
+   "type": "object",
+   "properties": {
+    "start": {
+     "type": "string"
+    },
+    "end": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "start",
+    "end"
+   ],
+   "additionalProperties": true
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "type": "string"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    },
+    "required": [
+     "file",
+     "sha256"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "counts": {
+   "type": "object",
+   "properties": {
+    "devices": {
+     "const": 54
+    },
+    "fw1_devices": {
+     "const": 12
+    },
+    "rows_raw": {
+     "type": "integer"
+    },
+    "rows_clean": {
+     "type": "integer"
+    },
+    "quarantined": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "devices",
+    "fw1_devices",
+    "rows_raw",
+    "rows_clean",
+    "quarantined"
+   ],
+   "additionalProperties": true
+  },
+  "quarantine": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "rule": {
+      "type": "string"
+     },
+     "rows": {
+      "type": "integer"
+     },
+     "action": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "rule",
+     "rows",
+     "action"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "privacy": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "required": [
+  "contract_version",
+  "pipeline_version",
+  "generated_at",
+  "window",
+  "sources",
+  "counts",
+  "quarantine",
+  "privacy"
+ ],
+ "additionalProperties": true,
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/manifest.schema.json"
+}

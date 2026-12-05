@@ -1,0 +1,22 @@
+{
+ "annual_load_kwh": "sum(load_power_w) * H / 1000 / coverage  (backed-up circuits only, not whole house)",
+ "daytime_load_share": "load kWh 06:00-18:00 / load kWh",
+ "evening_peak_share": "load kWh 18:00-23:00 / load kWh",
+ "load_p99_w": "99th percentile of load_power_w",
+ "load_p99_ratio": "load_p99_w / rated_w",
+ "overload_readings": "count(load_power_w > rated_w) + count(fault E01) (max of the two)",
+ "outage_hours_yr": "count(grid_voltage_v < 150 V while reporting) * H / coverage",
+ "outage_events_yr": "number of contiguous runs of outage readings / coverage",
+ "outage_median_min": "median length of outage runs (minutes)",
+ "outage_p90_min": "90th percentile length of outage runs (minutes)",
+ "mean_daily_dod_pct": "mean over days with discharge of (100 - daily min SoC)",
+ "deep_discharge_day_share": "share of days with min SoC <= 20 %",
+ "temp_p95_c": "95th percentile battery temperature",
+ "pv_kwh": "sum(pv_power_w) * H / 1000 / coverage",
+ "yield_kwh_per_kwp": "pv_kwh / (pv_capacity_wp/1000)",
+ "midday_full_share": "share of 11:00-14:00 readings with SoC >= 98 %",
+ "night_grid_charge_share": "share of 20:00-05:00 readings charging (current < -1 A) with PV < 20 W and mains present",
+ "soh_first, soh_last, soh_drop_pts": "first/last daily BMS SOH (LFP only)",
+ "e01/e03/e04/e05": "fault readings per code",
+ "lead_r_rise": "lead-acid only: relative change in internal-resistance proxy, last vs first quarter (see lead_resistance_proxy)"
+}

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suryavolt: So what should I buy?</title>
+<style>
+  :root { --ink:#1d2433; --mut:#5b6475; --line:#e3e6ec; --bg:#f7f8fa; --ok:#13795b; --okbg:#e7f5ef; --warn:#9a5b00; --warnbg:#fff4e0; --bad:#b42318; --acc:#1f4fd1; }
+  :root { color-scheme:light; }
+  * { box-sizing:border-box; min-width:0; }
+  body { overflow-x:clip; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:18px 20px 8px; max-width:1200px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--mut); margin:0; }
+  main { max-width:1200px; margin:auto; padding:8px 20px 40px; display:grid; grid-template-columns:340px 1fr; gap:20px; }
+  @media (max-width:900px){ main { grid-template-columns:minmax(0,1fr); padding:8px 12px 30px; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  label { display:block; font-weight:600; margin:10px 0 3px; font-size:14px; }
+  .hint { font-weight:400; color:var(--mut); font-size:12.5px; }
+  input, select { width:100%; padding:8px 9px; border:1px solid #c9ced8; border-radius:7px; font:inherit; background:#fff; }
+  input[type=checkbox]{ width:auto; margin-right:6px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.03em; padding:1px 6px; border-radius:4px; margin-left:6px; vertical-align:1px; }
+  .m { background:#e8efff; color:#1f4fd1; } .s { background:#f1f1f1; color:#555; }
+  .demos button { margin:4px 6px 0 0; padding:7px 10px; border:1px solid #c9ced8; border-radius:7px; background:#fff; cursor:pointer; font:inherit; font-size:13px; }
+  .demos button.on { border-color:var(--acc); color:var(--acc); font-weight:600; }
+  .rec { border-left:5px solid var(--ok); background:var(--okbg); padding:14px 16px; border-radius:8px; margin-bottom:14px; }
+  .rec.none { border-color:var(--bad); background:#fdecea; }
+  .rec h2 { margin:0 0 4px; font-size:19px; }
+  .kpis { display:flex; flex-wrap:wrap; gap:18px; margin-top:8px; } .kpis div { font-size:13px; color:var(--mut); } .kpis b { display:block; font-size:18px; color:var(--ink); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:8px 7px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--mut); font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  td.n, th.n { text-align:right; white-space:nowrap; }
+  tr.pick td { background:#f2fbf6; } tr.fail td { color:#8a90a0; }
+  .why { font-size:12.5px; color:var(--mut); }
+  .chip { font-size:11.5px; padding:1px 6px; border-radius:10px; white-space:nowrap; }
+  .yes { background:var(--okbg); color:var(--ok); } .no { background:#fdecea; color:var(--bad); } .rev { background:var(--warnbg); color:var(--warn); }
+  .tablewrap { overflow-x:auto; }
+  details { margin-top:14px; } summary { cursor:pointer; font-weight:600; }
+  .err { color:var(--bad); font-size:13px; margin-top:8px; }
+  footer { max-width:1200px; margin:auto; padding:0 20px 30px; color:var(--mut); font-size:12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>So what should I buy?</h1>
+  <p class="sub">Suryavolt showroom advisor. Every option, including buying nothing, in rupees and months. Numbers are calculated, not estimated by AI.</p>
+</header>
+<main>
+  <section class="card" aria-label="Customer inputs">
+    <div class="demos"><b style="font-size:13px">Real households from our fleet:</b><br><span id="demoBtns"></span></div>
+    <label for="area">Area</label><select id="area"></select>
+    <label for="sys">Current Suryavolt system</label><select id="sys"></select>
+    <div class="row2">
+      <div><label for="units">Units on bill / month <span class="tag s">SCENARIO</span></label><input id="units" type="number" min="0" step="1"></div>
+      <div><label for="kw">Sanctioned load (kW) <span class="tag s">SCENARIO</span></label><input id="kw" type="number" min="1" max="20" step="1"></div>
+    </div>
+    <label for="gj">Gruha Jyothi free units / month <span class="tag s">SCENARIO</span><br><span class="hint">0 if not a beneficiary. Printed on the BESCOM bill.</span></label>
+    <input id="gj" type="number" min="0" max="200" step="1">
+    <label for="crit">Must never switch off (watts) <span class="tag s">SCENARIO</span><br><span class="hint">Fridge 150, fan 75, light 10, TV 100, router 15, 1.5-ton AC 1500</span></label>
+    <input id="crit" type="number" min="0" step="10">
+    <div class="row2">
+      <div><label for="budget">Budget (Rs) <span class="tag s">SCENARIO</span></label><input id="budget" type="number" min="0" step="1000"></div>
+      <div><label for="roof">Free roof (kWp) <span class="tag s">SCENARIO</span><br><span class="hint">~ 100 sq ft per kWp</span></label><input id="roof" type="number" min="0" max="10" step="1"></div>
+    </div>
+    <label><input id="subok" type="checkbox">Subsidy eligibility confirmed <span class="hint">(PM Surya Ghar)</span></label>
+    <details><summary>Measured from the unit's telemetry</summary>
+      <div class="row2">
+        <div><label for="peak">Peak load on backup (W) <span class="tag m">MEASURED</span></label><input id="peak" type="number" min="0"></div>
+        <div><label for="circ">Backed-up use (kWh/mo) <span class="tag m">MEASURED</span></label><input id="circ" type="number" min="0"></div>
+      </div>
+      <div class="row2">
+        <div><label for="dshare">Daytime share of use <span class="tag m">MEASURED</span></label><input id="dshare" type="number" min="0" max="1" step="0.01"></div>
+        <div><label for="need">Backup needed (min) <span class="tag m">MEASURED</span><br><span class="hint">90% of this area's cuts are shorter</span></label><input id="need" type="number" min="0"></div>
+      </div>
+      <label for="shut">Cuts that ended in low-battery shutdown (%) <span class="tag m">MEASURED</span> <span class="hint">(blank = model does not report faults)</span></label><input id="shut" type="number" min="0" max="100" step="1">
+      <label for="soh">Battery health % <span class="tag m">MEASURED</span> <span class="hint">(LFP only; blank = unknown)</span></label><input id="soh" type="number" min="0" max="100" step="0.1">
+    </details>
+    <div id="err" class="err" role="alert"></div>
+  </section>
+  <section aria-label="Result">
+    <div id="rec" class="rec"></div>
+    <div class="card tablewrap">
+      <table><thead><tr><th>Option</th><th class="n">Pay now</th><th class="n">Bill / month</th><th class="n">Pays back</th><th class="n">10-yr cost</th><th class="n">Backup</th><th>Fits?</th></tr></thead>
+      <tbody id="tbody"></tbody></table>
+    </div>
+    <details class="card"><summary>How these numbers are calculated (and what is assumed)</summary><div id="assume" class="why"></div></details>
+  </section>
+</main>
+<footer>Prices: Suryavolt catalogue (incl. GST, excl. subsidy); installation for batteries and inverters is not included and needs a quote. Tariff and policy sources are listed under "How these numbers are calculated". A salesperson reviews every recommendation before quoting; expensive purchases need customer sign-off.</footer>
+<script>// 1:1 port of silent_fleet/advisor.py. Parity is checked by tests/test_parity.py.
+// D = advisor_data.json (catalogue, tariff, subsidy, advisor constants).
+(function (root) {
+  const LEAD_F = 0.96 / 1.2, LFP_F = 4.86 / 4.8;
+  const round = (x) => Math.round(x);
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const r3 = (x) => Math.round(x * 1000) / 1000;
+
+  function make(D) {
+    const T = D.tariff, S = D.subsidy, A = D.advisor;
+    function monthlyBill(units, kw, gj, solarKw = 0) {
+      const rate = T.energy_rs_per_kwh + T.surcharge_rs_per_kwh;
+      units = Math.max(0, units);
+      if (gj > 0 && units <= T.gruha_jyothi_cap_units) return Math.max(0, units - gj) * rate;
+      const fixed = T.fixed_rs_per_kw_month * kw;
+      const rebate = T.solar_fixed_rebate_rs_per_kw * Math.min(solarKw, 10);
+      return units * rate + Math.max(0, fixed - rebate);
+    }
+    function exportRate(kwp, sub) {
+      if (!sub) return T.export_rs_per_kwh_no_subsidy;
+      for (const [upto, r] of T.export_rs_per_kwh_subsidy) if (kwp <= upto) return r;
+      return T.export_rs_per_kwh_subsidy[T.export_rs_per_kwh_subsidy.length - 1][1];
+    }
+    function pmSuryaGhar(kwp) {
+      const s = S.per_kw_first2 * Math.min(kwp, 2) + S.per_kw_third * Math.max(0, Math.min(kwp, 3) - 2);
+      return Math.min(s, S.cap);
+    }
+    function bankUsable(v, ah, chem, soh) {
+      if (!v || !ah || chem === "none") return 0;
+      const f = chem === "lead_acid" ? LEAD_F : LFP_F;
+      return v * ah / 1000 * f * (soh ? soh / 100 : 1);
+    }
+    function backupHours(usable, crit) { return crit <= 0 ? Infinity : usable * A.inverter_efficiency / (crit / 1000); }
+    function outageCoverage(hours, dur) {
+      let tot = 0, ok = 0;
+      for (const [m, c] of Object.entries(dur)) { tot += c; if (parseFloat(m) <= hours * 60) ok += c; }
+      return tot ? ok / tot : 1;
+    }
+    function batteryConfigs(cat, v, chem) {
+      const out = [];
+      for (const p of cat) {
+        if (p.category !== "battery" || !p.system_voltage_v) continue;
+        const lfp = p.sku.includes("LFP");
+        if (chem === "lead_acid" && !lfp && v % p.system_voltage_v === 0) {
+          const n = Math.floor(v / p.system_voltage_v);
+          out.push({ skus: Array(n).fill(p.sku), price: n * p.price_inr, usable_kwh: n * p.usable_kwh });
+        }
+        if (chem === "lfp" && lfp && p.system_voltage_v === v) out.push({ skus: [p.sku], price: p.price_inr, usable_kwh: p.usable_kwh });
+      }
+      return out.sort((a, b) => a.price - b.price);
+    }
+    function selfUse(genM, circuitM, dshare, batt) {
+      const dg = genM / 30, dl = circuitM / 30;
+      return Math.min(dg, dl * dshare + Math.min(batt, dl * (1 - dshare))) * 30;
+    }
+
+    function evaluate(c, durations) {
+      const cat = D.catalogue, Y = D.yield_kwh_per_kwp;
+      const units = c.monthly_units, kw = c.sanctioned_kw, gj = c.gj_entitlement, crit = c.critical_load_w;
+      const peak = Math.max(crit, c.measured_peak_w || 0);
+      const shut = c.outage_shutdown_share || 0;
+      const need = c.backup_minutes_needed, ex = c.existing;
+      let baseBill = monthlyBill(units, kw, gj);
+      const circuit = c.circuit_kwh_month, dshare = c.daytime_load_share || A.daytime_load_share_default;
+      const bySku = Object.fromEntries(cat.map((p) => [p.sku, p]));
+      const gpk = Y / 12, opts = [];
+
+      function add(name, kind, upfront, nb, ratedW, usable, notes, review = null, items = [], loadW = null, subsidy = false, sameBattery = false) {
+        loadW = loadW === null ? peak : loadW;
+        const hrs = ratedW ? backupHours(usable, crit) : 0;
+        const saving = baseBill - nb;
+        const o = {
+          name, kind, items, upfront: round(upfront), monthly_bill: round(nb), monthly_saving: round(saving),
+          annual_saving: round(12 * saving),
+          payback_months: saving > 0 && upfront > 0 ? r1(upfront / saving) : (upfront === 0 ? 0 : null),
+          cost_5y: round(upfront + 60 * nb), cost_10y: round(upfront + 120 * nb),
+          backup_hours: Number.isFinite(hrs) ? r1(hrs) : null,
+          outage_coverage: ratedW ? r3(outageCoverage(hrs, durations)) : 0,
+          power_ok: !!(ratedW && ratedW >= loadW), needs_subsidy: subsidy, backup_ok: !!(ratedW && hrs * 60 >= need),
+          budget_ok: upfront <= c.budget, notes, human_review: review,
+        };
+        if (sameBattery && shut > A.max_shutdown_share) {
+          o.backup_ok = false;
+          o.notes += ` In reality ${Math.round(100 * shut)}% of this home's cuts ended in a low-battery shutdown.`;
+        }
+        if (gj > 0 && kind === "solar") o.human_review = (o.human_review ? o.human_review + "; " : "") + "Confirm export payment for a Gruha Jyothi home";
+        o.meets_needs = o.power_ok && o.backup_ok;
+        opts.push(o);
+      }
+
+      const exUsable = bankUsable(ex.system_voltage_v, ex.battery_capacity_ah, ex.battery_chemistry, ex.soh_pct);
+      const exPv = (ex.pv_capacity_wp || 0) / 1000, isHy = ex.system_type === "solar_hybrid";
+      const exSelf = isHy ? selfUse(exPv * gpk, circuit, dshare, exUsable) : 0;
+      const gross = units + exSelf, billNow = baseBill;
+      add("Buy nothing (keep what you have)", "nothing", 0, billNow, ex.rated_w, exUsable,
+        "Your current system, as measured." + (ex.battery_chemistry === "lead_acid" ? " Lead-acid health cannot be measured; real backup may be shorter." : ""), null, [], null, false, true);
+
+      if (peak > ex.rated_w && ex.rated_w >= crit) {
+        add("Installer visit: move heavy appliances (e.g. 2nd AC) off backup", "config", bySku["SVC-CONFIG"].price_inr, billNow, ex.rated_w, exUsable,
+          `Measured peak ${Math.round(peak)} W is above the ${Math.round(ex.rated_w)} W rating; your must-run load (${Math.round(crit)} W) fits. Stops the overload trips.` +
+          (isHy ? " Moving daytime load off the inverter can reduce solar self-use." : ""), null, ["SVC-CONFIG"], crit, false, true);
+      }
+
+      if (ex.battery_chemistry === "lead_acid" || ex.battery_chemistry === "lfp") {
+        for (const b of batteryConfigs(cat, ex.system_voltage_v, ex.battery_chemistry)) {
+          let usable, label, rev = null;
+          if (ex.battery_chemistry === "lfp") { usable = exUsable + b.usable_kwh; label = "Add battery: " + b.skus.join(" + "); rev = "Technician to confirm BMS pairing with the existing LFP module"; }
+          else { usable = b.usable_kwh; label = `Replace battery: ${b.skus.length} x ${b.skus[0]}`; if (usable <= exUsable) continue; }
+          const nb = isHy ? monthlyBill(gross - selfUse(exPv * gpk, circuit, dshare, usable), kw, gj) : billNow;
+          add(label, "battery", b.price, nb, ex.rated_w, usable, "Longer backup" + (isHy ? " and less wasted solar" : "") + ". Installation not included.", rev, b.skus);
+        }
+      }
+
+      const fam = isHy ? "solar_hybrid" : "home_ups";
+      if (ex.system_type === "home_ups" || isHy) {
+        for (const p of cat) {
+          if (ex.rated_w >= A.inverter_headroom * crit) break;
+          if (p.category !== fam || p.rated_w <= ex.rated_w || p.rated_w < A.inverter_headroom * crit) continue;
+          if (isHy && p.max_pv_wp < (ex.pv_capacity_wp || 0)) continue;
+          let price = p.price_inr, usable = exUsable, skus = [p.sku];
+          let note = "Carries your must-run load with 20% headroom.";
+          if (p.system_voltage_v !== ex.system_voltage_v) {
+            const bcs = batteryConfigs(cat, p.system_voltage_v, ex.battery_chemistry);
+            if (!bcs.length) continue;
+            const b = bcs.find((x) => backupHours(x.usable_kwh, crit) * 60 >= need) || bcs[bcs.length - 1];
+            price += b.price; usable = b.usable_kwh; skus = skus.concat(b.skus);
+            note += ` Battery voltage changes (${ex.system_voltage_v}V -> ${p.system_voltage_v}V), so the battery is replaced too.`;
+          }
+          const nb = isHy ? monthlyBill(gross - selfUse(exPv * gpk, circuit, dshare, usable), kw, gj) : billNow;
+          add("Upgrade inverter: " + p.product_name, "inverter", price, nb, p.rated_w, usable, note + " Installation not included.", null, skus, crit);
+          break;
+        }
+      }
+
+      const pvPrice = bySku["PV-KIT-1KW"].price_inr;
+      for (let kwp = 1; kwp <= Math.floor(Math.min(c.roof_kwp, kw, 6)); kwp++) {
+        const inv = cat.find((p) => p.category === "grid_tie_solar" && p.max_pv_wp >= kwp * 1000);
+        if (!inv) continue;
+        for (const sub of (c.show_subsidy !== false ? [false, true] : [false])) {
+          const gen = kwp * gpk, net = units - gen;
+          const nb = monthlyBill(Math.max(0, net), kw, gj, kwp) - Math.max(0, -net) * exportRate(kwp, sub);
+          const up = kwp * pvPrice + inv.price_inr - (sub ? pmSuryaGhar(kwp) : 0);
+          add(`Rooftop solar ${kwp} kWp (grid-tie)${sub ? " with PM Surya Ghar subsidy" : ""}`, "solar", up, nb, ex.rated_w, exUsable,
+            `About ${Math.round(gen)} kWh/month at the fleet's measured ${Math.round(Y)} kWh/kWp/yr. No extra backup.` +
+            (sub ? " Subsidy only if the customer qualifies (national portal, DCR panels, DISCOM approval)." : ""),
+            sub ? "Confirm subsidy eligibility" : null, [inv.sku].concat(Array(kwp).fill("PV-KIT-1KW")), null, sub, true);
+        }
+      }
+
+      if (isHy && ex.max_pv_wp) {
+        const room = Math.floor((ex.max_pv_wp - ex.pv_capacity_wp) / 1000);
+        for (let k = 1; k <= Math.min(room, Math.floor(c.roof_kwp)); k++) {
+          const s = selfUse((exPv + k) * gpk, circuit, dshare, exUsable);
+          add(`Add ${k} kWp panels to your hybrid`, "solar_expand", k * pvPrice, monthlyBill(gross - s, kw, gj), ex.rated_w, exUsable,
+            "Hybrid cannot export: extra panels only help if the home can use the power.", null, Array(k).fill("PV-KIT-1KW"), null, false, true);
+        }
+      }
+
+      if (ex.system_type === "home_ups") {
+        for (const p of cat) {
+          if (p.category !== "solar_hybrid" || p.rated_w < A.inverter_headroom * crit || p.sku === "HELIOS-8750") continue;
+          const bcs = batteryConfigs(cat, p.system_voltage_v, "lfp");
+          if (!bcs.length) continue;
+          const kwp = Math.floor(Math.min(c.roof_kwp, p.max_pv_wp / 1000));
+          if (kwp < 1) continue;
+          const b = bcs[0];
+          const s = selfUse(kwp * gpk, circuit, dshare, b.usable_kwh);
+          add(`Switch to solar hybrid: ${p.product_name} + ${kwp} kWp + ${b.skus[0]}`, "hybrid", p.price_inr + b.price + kwp * pvPrice,
+            monthlyBill(gross - s, kw, gj), p.rated_w, b.usable_kwh,
+            "Solar + backup in one box. No export, so savings are limited to what the home uses.", null,
+            [p.sku, b.skus[0]].concat(Array(kwp).fill("PV-KIT-1KW")), crit);
+          break;
+        }
+      }
+
+      const subOk = !!c.subsidy_confirmed, nothing = opts[0];
+      const ok = (o) => o.meets_needs && o.budget_ok && (subOk || !o.needs_subsidy);
+      const worth = (o) => o.kind === "config" || (o.payback_months !== null && o.payback_months <= A.max_payback_months &&
+        nothing.cost_10y - o.cost_10y >= 0.05 * Math.max(1, nothing.cost_10y));
+      const minBy = (arr) => arr.reduce((a, b) => (b.cost_10y < a.cost_10y || (b.cost_10y === a.cost_10y && b.upfront < a.upfront) ? b : a));
+      const cands = opts.filter(ok);
+      const pick = (lst) => { const m = Math.min(...lst.map((o) => o.cost_10y));
+        return lst.filter((o) => o.cost_10y <= m * 1.02 + 1).reduce((a, b) => (b.upfront < a.upfront || (b.upfront === a.upfront && b.cost_10y < a.cost_10y) ? b : a)); };
+      let best = null, why;
+      if (cands.includes(nothing)) {
+        const better = cands.filter((o) => o !== nothing && worth(o));
+        best = better.length ? pick(better) : nothing;
+      } else if (cands.length) best = pick(cands);
+      if (best === nothing) why = "Your current system already keeps your must-run appliances on through your area's typical outages, and no purchase pays for itself fast enough.";
+      else if (best) why = `Lowest-cost way to keep your must-run appliances (${Math.round(crit)} W) on through ${Math.round(need)}-minute outages` +
+        (best.payback_months ? `; pays back in ${Math.round(best.payback_months)} months.` : ".");
+      else why = "No option meets both needs within the budget. Show the closest options and the extra budget needed.";
+      const outside = opts.filter((o) => o.meets_needs && !o.budget_ok && o.payback_months && o.payback_months <= A.max_payback_months);
+      const stretch = outside.length ? minBy(outside) : null;
+      return { base_bill: round(baseBill), options: opts, recommended: best ? best.name : null, why, stretch_option: stretch ? stretch.name : null };
+    }
+    return { evaluate, monthlyBill };
+  }
+  root.SilentFleetEngine = { make };
+  if (typeof module !== "undefined") module.exports = { make };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+const D = {"catalogue":[{"sku":"ARIA-800","category":"home_ups","product_name":"Suryavolt Aria 800","rated_va":775.0,"rated_w":620.0,"system_voltage_v":12.0,"wave_type":"modified_sine","solar_input":false,"max_pv_wp":0,"smart_app":false,"usable_kwh":0,"price_inr":4800,"description":"Entry backup for fans, lights, TV, router"},{"sku":"ARIA-1100","category":"home_ups","product_name":"Suryavolt Aria 1100","rated_va":950.0,"rated_w":760.0,"system_voltage_v":12.0,"wave_type":"modified_sine","solar_input":false,"max_pv_wp":0,"smart_app":false,"usable_kwh":0,"price_inr":6200,"description":"Everyday family backup: fans, lights, TV, laptop, mixer"},{"sku":"ARIA-PRO-1000","category":"home_ups","product_name":"Suryavolt Aria Pro 1000","rated_va":1000.0,"rated_w":800.0,"system_voltage_v":12.0,"wave_type":"pure_sine","solar_input":false,"max_pv_wp":0,"smart_app":false,"usable_kwh":0,"price_inr":7600,"description":"Pure sine wave, quiet; good for electronics and work-from-home"},{"sku":"ARIA-PRO-1100","category":"home_ups","product_name":"Suryavolt Aria Pro 1100","rated_va":1100.0,"rated_w":880.0,"system_voltage_v":12.0,"wave_type":"pure_sine","solar_input":false,"max_pv_wp":0,"smart_app":false,"usable_kwh":0,"price_inr":8700,"description":"Pure sine wave, fast charging"},{"sku":"ARIA-MAX-1600","category":"home_ups","product_name":"Suryavolt Aria Max 1600","rated_va":1400.0,"rated_w":1120.0,"system_voltage_v":24.0,"wave_type":"pure_sine","solar_input":false,"max_pv_wp":0,"smart_app":false,"usable_kwh":0,"price_inr":11500,"description":"Larger homes with heavier appliances"},{"sku":"ARIA-CONNECT-1650","category":"home_ups","product_name":"Suryavolt Aria Connect 1650","rated_va":1300.0,"rated_w":1040.0,"system_voltage_v":24.0,"wave_type":"pure_sine","solar_input":false,"max_pv_wp":0,"smart_app":true,"usable_kwh":0,"price_inr":13200,"description":"App and voice-assistant control"},{"sku":"ARIA-PRO-2250","category":"home_ups","product_name":"Suryavolt Aria Pro 2250","rated_va":2250.0,"rated_w":1800.0,"system_voltage_v":24.0,"wave_type":"pure_sine","solar_input":false,"max_pv_wp":0,"smart_app":true,"usable_kwh":0,"price_inr":17500,"description":"High load, long backup"},{"sku":"ARIA-CONNECT-3750","category":"home_ups","product_name":"Suryavolt Aria Connect 3750","rated_va":3750.0,"rated_w":3000.0,"system_voltage_v":48.0,"wave_type":"pure_sine","solar_input":false,"max_pv_wp":0,"smart_app":true,"usable_kwh":0,"price_inr":34000,"description":"Flagship backup; can carry an inverter AC"},{"sku":"HELIOS-1150","category":"solar_hybrid","product_name":"Suryavolt Helios 1150","rated_va":1150.0,"rated_w":920.0,"system_voltage_v":12.0,"wave_type":"pure_sine","solar_input":true,"max_pv_wp":600.0,"smart_app":true,"usable_kwh":0,"price_inr":15500,"description":"Entry solar hybrid"},{"sku":"HELIOS-1800","category":"solar_hybrid","product_name":"Suryavolt Helios 1800","rated_va":1800.0,"rated_w":1440.0,"system_voltage_v":24.0,"wave_type":"pure_sine","solar_input":true,"max_pv_wp":1500.0,"smart_app":true,"usable_kwh":0,"price_inr":23500,"description":"Solar hybrid for mid-size homes"},{"sku":"HELIOS-2750","category":"solar_hybrid","product_name":"Suryavolt Helios 2750","rated_va":2750.0,"rated_w":2200.0,"system_voltage_v":24.0,"wave_type":"pure_sine","solar_input":true,"max_pv_wp":2500.0,"smart_app":true,"usable_kwh":0,"price_inr":33000,"description":"Solar hybrid for larger homes"},{"sku":"HELIOS-3750","category":"solar_hybrid","product_name":"Suryavolt Helios 3750","rated_va":3750.0,"rated_w":3000.0,"system_voltage_v":48.0,"wave_type":"pure_sine","solar_input":true,"max_pv_wp":4000.0,"smart_app":true,"usable_kwh":0,"price_inr":44000,"description":"Solar hybrid, whole-home"},{"sku":"HELIOS-8750","category":"solar_hybrid","product_name":"Suryavolt Helios 8750","rated_va":8750.0,"rated_w":7000.0,"system_voltage_v":48.0,"wave_type":"pure_sine","solar_input":true,"max_pv_wp":6000.0,"smart_app":true,"usable_kwh":0,"price_inr":108000,"description":"Commercial solar hybrid"},{"sku":"HELIOS-GT-3K","category":"grid_tie_solar","product_name":"Suryavolt Helios GT 3K","rated_va":3000.0,"rated_w":3000.0,"system_voltage_v":0,"wave_type":"pure_sine","solar_input":true,"max_pv_wp":3600.0,"smart_app":true,"usable_kwh":0,"price_inr":42000,"description":"Grid-tie solar inverter (no battery)"},{"sku":"HELIOS-GT-5K","category":"grid_tie_solar","product_name":"Suryavolt Helios GT 5K","rated_va":5000.0,"rated_w":5000.0,"system_voltage_v":0,"wave_type":"pure_sine","solar_input":true,"max_pv_wp":6000.0,"smart_app":true,"usable_kwh":0,"price_inr":62000,"description":"Grid-tie solar inverter (no battery)"},{"sku":"BAT-TUB-100","category":"battery","product_name":"TallTubular 100Ah 12V (lead-acid)","rated_va":null,"rated_w":0,"system_voltage_v":12.0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":0.96,"price_inr":11500,"description":"Flooded tubular lead-acid, needs topping up"},{"sku":"BAT-TUB-150","category":"battery","product_name":"TallTubular 150Ah 12V (lead-acid)","rated_va":null,"rated_w":0,"system_voltage_v":12.0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":1.44,"price_inr":14500,"description":"Flooded tubular lead-acid, needs topping up"},{"sku":"BAT-TUB-200","category":"battery","product_name":"TallTubular 200Ah 12V (lead-acid)","rated_va":null,"rated_w":0,"system_voltage_v":12.0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":1.92,"price_inr":18500,"description":"Flooded tubular lead-acid, needs topping up"},{"sku":"BAT-LFP-12-100","category":"battery","product_name":"LithiumCore 12V 100Ah (LFP)","rated_va":null,"rated_w":0,"system_voltage_v":12.0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":1.22,"price_inr":28000,"description":"LFP with BMS, app-visible health"},{"sku":"BAT-LFP-24-100","category":"battery","product_name":"LithiumCore 24V 100Ah (LFP)","rated_va":null,"rated_w":0,"system_voltage_v":24.0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":2.43,"price_inr":52000,"description":"LFP with BMS, app-visible health"},{"sku":"BAT-LFP-48-50","category":"battery","product_name":"LithiumCore 48V 50Ah (LFP)","rated_va":null,"rated_w":0,"system_voltage_v":48.0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":2.43,"price_inr":54000,"description":"LFP with BMS, app-visible health"},{"sku":"BAT-LFP-48-100","category":"battery","product_name":"LithiumCore 48V 100Ah (LFP)","rated_va":null,"rated_w":0,"system_voltage_v":48.0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":4.86,"price_inr":98000,"description":"LFP with BMS, app-visible health"},{"sku":"PV-KIT-1KW","category":"solar_kit","product_name":"Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)","rated_va":null,"rated_w":0,"system_voltage_v":0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":0,"price_inr":42000,"description":"Per kWp; inverter not included"},{"sku":"SVC-HEALTH-PLAN","category":"service","product_name":"Battery Health Plan, 1 year (remote monitoring + 2 visits)","rated_va":null,"rated_w":0,"system_voltage_v":0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":0,"price_inr":2400,"description":null},{"sku":"SVC-AMC","category":"service","product_name":"Annual maintenance contract","rated_va":null,"rated_w":0,"system_voltage_v":0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":0,"price_inr":1800,"description":null},{"sku":"SVC-CONFIG","category":"service","product_name":"Installer visit: settings audit and re-configuration","rated_va":null,"rated_w":0,"system_voltage_v":0,"wave_type":null,"solar_input":null,"max_pv_wp":0,"smart_app":null,"usable_kwh":0,"price_inr":600,"description":null}],"tariff":{"energy_rs_per_kwh":5.8,"surcharge_rs_per_kwh":0.35,"fixed_rs_per_kw_month":150.0,"solar_fixed_rebate_rs_per_kw":25.0,"export_rs_per_kwh_no_subsidy":3.86,"export_rs_per_kwh_subsidy":[[2,2.3],[3,2.48],[999,2.93]],"gruha_jyothi_cap_units":200,"excluded":"Electricity tax and the FY24-25 true-up (56 p/unit on past use) are excluded: savings are conservative."},"subsidy":{"per_kw_first2":30000,"per_kw_third":18000,"cap":78000,"applies_to":"grid-connected rooftop solar (grid-tie) for domestic consumers; eligibility not verified per customer"},"advisor":{"inverter_efficiency":0.9,"inverter_headroom":1.2,"daytime_load_share_default":0.45,"horizon_years":[5,10],"tariff_escalation":0.0,"max_payback_months":84,"max_shutdown_share":0.05},"yield_kwh_per_kwp":1506.048095703125,"area_outage_minutes":{"BTM Layout":{"5":112,"10":91,"15":63,"20":47,"25":25,"30":14,"35":16,"40":7,"45":2,"50":3,"55":5,"60":2,"110":2,"115":2},"Electronic City Phase 1":{"5":88,"10":119,"15":111,"20":97,"25":80,"30":59,"35":65,"40":41,"45":27,"50":24,"55":20,"60":19,"65":7,"70":10,"75":4,"80":7,"85":7,"90":11,"95":1,"105":3,"110":3,"115":4,"120":4,"125":1,"135":1,"140":3,"145":1,"150":1,"155":6,"160":3},"Indiranagar":{"5":62,"10":23,"15":11,"20":1,"25":2},"Jayanagar":{"5":95,"10":71,"15":42,"20":14,"25":6,"30":4},"Kadugodi":{"5":44,"10":35,"15":38,"20":45,"25":26,"30":17,"35":27,"40":17,"45":11,"50":19,"55":12,"60":14,"65":11,"70":6,"75":4,"80":2,"85":2,"90":6,"95":3,"100":1,"105":1,"110":3,"115":3,"120":1,"135":1,"140":1,"150":1,"185":1,"190":1,"195":1,"200":1},"Kengeri":{"5":40,"10":23,"15":26,"20":28,"25":21,"30":34,"35":22,"40":7,"45":4,"50":13,"55":11,"60":9,"65":8,"70":4,"75":5,"80":2,"85":3,"90":3,"95":3,"100":3,"110":2,"115":1,"120":3,"125":1,"130":1,"135":1,"175":1,"180":1},"Koramangala":{"5":128,"10":120,"15":76,"20":23,"25":16,"30":8,"35":9,"40":9,"45":9,"50":4,"55":5},"Marathahalli":{"5":83,"10":51,"15":61,"20":36,"25":14,"30":8,"35":5,"40":5,"50":2,"55":1,"60":4,"65":1},"Peenya Industrial Area":{"5":138,"10":155,"15":194,"20":156,"25":161,"30":103,"35":85,"40":95,"45":80,"50":69,"55":67,"60":46,"65":34,"70":29,"75":35,"80":45,"85":31,"90":20,"95":16,"100":12,"105":6,"110":8,"115":5,"120":4,"125":10,"130":12,"135":9,"140":1,"165":1,"170":6,"175":4,"195":2,"200":3,"300":2,"305":2},"Sarjapur Road":{"5":127,"10":76,"15":43,"20":27,"25":13,"30":6,"35":3,"40":1,"45":2,"50":1,"55":1},"Whitefield":{"5":140,"10":161,"15":186,"20":192,"25":161,"30":173,"35":122,"40":102,"45":73,"50":56,"55":41,"60":37,"65":23,"70":14,"75":11,"80":16,"85":13,"90":9,"95":4,"100":6,"105":4,"110":5,"115":10,"120":2,"125":3,"140":5,"175":1,"180":5,"195":1,"205":2,"240":1,"245":2,"275":1,"280":1,"285":3,"290":1},"Yelahanka":{"5":52,"10":34,"15":29,"20":24,"25":34,"30":24,"35":8,"40":9,"45":18,"50":9,"55":5,"60":9,"65":7,"70":4,"75":4,"80":2,"90":3,"95":2,"100":3,"105":2,"135":1,"140":2,"145":2,"150":3}},"areas":[{"area":"Whitefield","rank":1,"segment":"Long-outage belt","what_to_sell":"Long backup: Aria Pro 2250 / Helios 1800-2750 + LFP; Battery Health Plan","outage_hours_yr":124.5,"outage_median_min":25.0,"units":7},{"area":"Peenya Industrial Area","rank":2,"segment":"Long-outage belt","what_to_sell":"Long backup: Aria Pro 2250 / Helios 1800-2750 + LFP; Battery Health Plan","outage_hours_yr":178.9,"outage_median_min":30.0,"units":6},{"area":"Marathahalli","rank":3,"segment":"Mid-outage suburbs","what_to_sell":"Mid-size UPS (Aria Max 1600 / Connect 1650) or entry hybrid (Helios 1150/1800)","outage_hours_yr":22.2,"outage_median_min":10.0,"units":3},{"area":"Kadugodi","rank":4,"segment":"Mid-outage suburbs","what_to_sell":"Mid-size UPS (Aria Max 1600 / Connect 1650) or entry hybrid (Helios 1150/1800)","outage_hours_yr":52.5,"outage_median_min":25.0,"units":4},{"area":"Electronic City Phase 1","rank":5,"segment":"Long-outage belt","what_to_sell":"Long backup: Aria Pro 2250 / Helios 1800-2750 + LFP; Battery Health Plan","outage_hours_yr":84.5,"outage_median_min":20.0,"units":5},{"area":"Kengeri","rank":6,"segment":"Mid-outage suburbs","what_to_sell":"Mid-size UPS (Aria Max 1600 / Connect 1650) or entry hybrid (Helios 1150/1800)","outage_hours_yr":41.2,"outage_median_min":28.8,"units":4},{"area":"Jayanagar","rank":7,"segment":"Short-blip core","what_to_sell":"Small pure-sine UPS (Aria Pro 1000/1100); grid-tie solar for bill savings; do not push 3750 VA","outage_hours_yr":9.9,"outage_median_min":10.0,"units":4},{"area":"Koramangala","rank":8,"segment":"Short-blip core","what_to_sell":"Small pure-sine UPS (Aria Pro 1000/1100); grid-tie solar for bill savings; do not push 3750 VA","outage_hours_yr":18.9,"outage_median_min":10.0,"units":5},{"area":"Sarjapur Road","rank":9,"segment":"Short-blip core","what_to_sell":"Small pure-sine UPS (Aria Pro 1000/1100); grid-tie solar for bill savings; do not push 3750 VA","outage_hours_yr":14.3,"outage_median_min":10.0,"units":4},{"area":"BTM Layout","rank":10,"segment":"Mid-outage suburbs","what_to_sell":"Mid-size UPS (Aria Max 1600 / Connect 1650) or entry hybrid (Helios 1150/1800)","outage_hours_yr":26.5,"outage_median_min":10.0,"units":4},{"area":"Indiranagar","rank":11,"segment":"Short-blip core","what_to_sell":"Small pure-sine UPS (Aria Pro 1000/1100); grid-tie solar for bill savings; do not push 3750 VA","outage_hours_yr":3.2,"outage_median_min":5.0,"units":4},{"area":"Yelahanka","rank":12,"segment":"Mid-outage suburbs","what_to_sell":"Mid-size UPS (Aria Max 1600 / Connect 1650) or entry hybrid (Helios 1150/1800)","outage_hours_yr":38.2,"outage_median_min":22.5,"units":4}],"demos":{"SV-0030":{"device_id":"SV-0030","area":"Koramangala","monthly_units":497,"circuit_kwh_month":805.5,"daytime_load_share":0.769,"critical_load_w":2500,"measured_peak_w":4111,"subsidy_confirmed":false,"outage_shutdown_share":0.037,"backup_minutes_needed":30.0,"show_subsidy":true,"existing":{"sku":"HELIOS-3750","model":"Suryavolt Helios 3750","system_type":"solar_hybrid","rated_w":3000,"system_voltage_v":48.0,"battery_chemistry":"lfp","battery_capacity_ah":100.0,"pv_capacity_wp":2500,"max_pv_wp":4000.0,"soh_pct":91.5999984741211},"sanctioned_kw":7,"gj_entitlement":0,"budget":60000,"roof_kwp":3,"labels":{"MEASURED":["outage_shutdown_share","circuit_kwh_month","daytime_load_share","measured_peak_w","backup_minutes_needed","existing"],"SCENARIO":["monthly_units","critical_load_w","sanctioned_kw","gj_entitlement","budget","roof_kwp","subsidy_confirmed"]}},"SV-0019":{"device_id":"SV-0019","area":"Whitefield","monthly_units":167,"circuit_kwh_month":377.2,"daytime_load_share":0.474,"critical_load_w":1200,"measured_peak_w":1376,"subsidy_confirmed":false,"outage_shutdown_share":0.146,"backup_minutes_needed":60.0,"show_subsidy":true,"existing":{"sku":"HELIOS-3750","model":"Suryavolt Helios 3750","system_type":"solar_hybrid","rated_w":3000,"system_voltage_v":48.0,"battery_chemistry":"lfp","battery_capacity_ah":50.0,"pv_capacity_wp":4000,"max_pv_wp":4000.0,"soh_pct":87.30000305175781},"sanctioned_kw":5,"gj_entitlement":0,"budget":120000,"roof_kwp":2,"labels":{"MEASURED":["outage_shutdown_share","circuit_kwh_month","daytime_load_share","measured_peak_w","backup_minutes_needed","existing"],"SCENARIO":["monthly_units","critical_load_w","sanctioned_kw","gj_entitlement","budget","roof_kwp","subsidy_confirmed"]}},"SV-0047":{"device_id":"SV-0047","area":"Indiranagar","monthly_units":117,"circuit_kwh_month":117.2,"daytime_load_share":0.501,"critical_load_w":400,"measured_peak_w":429,"subsidy_confirmed":false,"outage_shutdown_share":0.0,"backup_minutes_needed":15.0,"show_subsidy":true,"existing":{"sku":"ARIA-CONNECT-3750","model":"Suryavolt Aria Connect 3750","system_type":"home_ups","rated_w":3000,"system_voltage_v":48.0,"battery_chemistry":"lead_acid","battery_capacity_ah":150.0,"pv_capacity_wp":0,"max_pv_wp":0.0,"soh_pct":null},"sanctioned_kw":3,"gj_entitlement":127,"budget":50000,"roof_kwp":3,"labels":{"MEASURED":["outage_shutdown_share","circuit_kwh_month","daytime_load_share","measured_peak_w","backup_minutes_needed","existing"],"SCENARIO":["monthly_units","critical_load_w","sanctioned_kw","gj_entitlement","budget","roof_kwp","subsidy_confirmed"]}}}};
+const E = SilentFleetEngine.make(D);
+const $ = (id) => document.getElementById(id);
+const rs = (x) => (x < 0 ? "-Rs " : "Rs ") + Math.abs(Math.round(x)).toLocaleString("en-IN");
+const SYSTEMS = {};
+for (const p of D.catalogue) if (["home_ups","solar_hybrid","grid_tie_solar"].includes(p.category)) SYSTEMS[p.sku] = p;
+
+function fillSelects() {
+  $("area").innerHTML = D.areas.map(a => `<option>${a.area}</option>`).join("");
+  $("sys").innerHTML = Object.keys(D.demos).map(k => `<option value="demo:${k}">${k}: ${D.demos[k].existing.model} (${D.demos[k].existing.battery_capacity_ah} Ah)</option>`).join("");
+  $("demoBtns").innerHTML = Object.keys(D.demos).map(k => `<button data-k="${k}">${k} · ${D.demos[k].area}</button>`).join("");
+  document.querySelectorAll(".demos button").forEach(b => b.onclick = () => loadDemo(b.dataset.k));
+}
+function areaNeed(area) {
+  const d = D.area_outage_minutes[area] || {}; const arr = [];
+  for (const [m, c] of Object.entries(d)) for (let i = 0; i < c; i++) arr.push(+m);
+  arr.sort((a,b)=>a-b); return arr.length ? arr[Math.min(arr.length-1, Math.floor(0.9*(arr.length-1)))] : 60;
+}
+let current = null;
+function loadDemo(k) {
+  const c = JSON.parse(JSON.stringify(D.demos[k])); current = c;
+  document.querySelectorAll(".demos button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  $("area").value = c.area; $("sys").value = "demo:" + k;
+  $("units").value = c.monthly_units; $("kw").value = c.sanctioned_kw; $("gj").value = c.gj_entitlement;
+  $("crit").value = c.critical_load_w; $("budget").value = c.budget; $("roof").value = c.roof_kwp;
+  $("subok").checked = !!c.subsidy_confirmed; $("peak").value = c.measured_peak_w; $("circ").value = c.circuit_kwh_month;
+  $("dshare").value = c.daytime_load_share; $("need").value = c.backup_minutes_needed; $("shut").value = c.outage_shutdown_share === null ? "" : Math.round(100*c.outage_shutdown_share); $("soh").value = c.existing.soh_pct ?? "";
+  run();
+}
+function readInputs() {
+  const num = (id, lo, hi) => { const v = parseFloat($(id).value); if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`Check "${$(id).labels[0].childNodes[0].textContent.trim()}": enter a number between ${lo} and ${hi}.`); return v; };
+  const c = JSON.parse(JSON.stringify(current));
+  c.area = $("area").value; c.monthly_units = num("units", 0, 5000); c.sanctioned_kw = num("kw", 1, 50);
+  c.gj_entitlement = num("gj", 0, 200); c.critical_load_w = num("crit", 0, 20000); c.budget = num("budget", 0, 1e7);
+  c.roof_kwp = num("roof", 0, 50); c.subsidy_confirmed = $("subok").checked; c.measured_peak_w = num("peak", 0, 20000);
+  c.circuit_kwh_month = num("circ", 0, 5000); c.daytime_load_share = num("dshare", 0, 1); c.backup_minutes_needed = num("need", 0, 1440);
+  const soh = $("soh").value === "" ? null : num("soh", 1, 100); c.existing.soh_pct = soh;
+  c.outage_shutdown_share = $("shut").value === "" ? null : num("shut", 0, 100) / 100;
+  return c;
+}
+function pb(o) { if (o.kind === "nothing") return "-"; if (o.payback_months === null) return "never"; if (o.payback_months > 240) return "> 20 yrs"; return Math.round(o.payback_months) + " mo"; }
+function run() {
+  $("err").textContent = "";
+  let c; try { c = readInputs(); } catch (e) { $("err").textContent = e.message; return; }
+  if (c.area !== current.area) c.backup_minutes_needed = areaNeed(c.area);
+  const r = E.evaluate(c, D.area_outage_minutes[c.area] || {});
+  const best = r.options.find(o => o.name === r.recommended);
+  const nothing = r.options[0];
+  $("rec").className = "rec" + (best ? "" : " none");
+  $("rec").innerHTML = best
+    ? `<div class="why">Recommended</div><h2>${best.name}</h2><div>${r.why}</div>
+       <div class="kpis"><div>Pay now<b>${rs(best.upfront)}</b></div><div>Bill / month<b>${rs(best.monthly_bill)}</b><span class="why">today ${rs(r.base_bill)}</span></div>
+       <div>10-year cost<b>${rs(best.cost_10y)}</b><span class="why">vs ${rs(nothing.cost_10y)} doing nothing</span></div>
+       <div>Backup for must-run<b>${best.backup_hours === null ? "-" : best.backup_hours + " h"}</b><span class="why">covers ${Math.round(100*best.outage_coverage)}% of cuts here</span></div></div>
+       ${r.stretch_option ? `<div class="why" style="margin-top:8px">Over budget but worth discussing: <b>${r.stretch_option}</b></div>` : ""}`
+    : `<h2>Nothing fits both needs within this budget</h2><div>${r.why}</div>`;
+  $("tbody").innerHTML = r.options.map(o => {
+    const fit = !o.power_ok ? `<span class="chip no">overloads (${Math.round(c.measured_peak_w > c.critical_load_w && o.kind !== "config" && o.kind !== "inverter" && o.kind !== "hybrid" ? c.measured_peak_w : c.critical_load_w)} W)</span>`
+      : !o.backup_ok ? `<span class="chip no">backup too short</span>` : !o.budget_ok ? `<span class="chip rev">over budget</span>` : o.needs_subsidy && !c.subsidy_confirmed ? `<span class="chip rev">if eligible</span>` : `<span class="chip yes">yes</span>`;
+    return `<tr class="${o.name === r.recommended ? "pick" : (o.meets_needs ? "" : "fail")}"><td><b>${o.name}</b><div class="why">${o.notes}${o.human_review ? ` <span class="chip rev">${o.human_review}</span>` : ""}</div></td>
+      <td class="n">${rs(o.upfront)}</td><td class="n">${rs(o.monthly_bill)}</td><td class="n">${pb(o)}</td><td class="n">${rs(o.cost_10y)}</td>
+      <td class="n">${o.backup_hours === null ? "-" : o.backup_hours + " h"}</td><td>${fit}</td></tr>`; }).join("");
+}
+function assumptions() {
+  const T = D.tariff;
+  $("assume").innerHTML = `<ul>
+  <li><b>Bill</b> = units x (Rs ${T.energy_rs_per_kwh} energy + Rs ${T.surcharge_rs_per_kwh} surcharge) + Rs ${T.fixed_rs_per_kw_month}/kW fixed (BESCOM domestic, KERC multi-year order, FY 2026-27). ${T.excluded}</li>
+  <li><b>Gruha Jyothi</b>: zero bill up to the free units; above them, pay only the extra units while use stays within ${T.gruha_jyothi_cap_units}; above ${T.gruha_jyothi_cap_units} units the whole bill is payable.</li>
+  <li><b>Solar output</b> = ${D.yield_kwh_per_kwp} kWh per kWp per year, measured on Suryavolt's own grid-tie units in Bengaluru.</li>
+  <li><b>Grid-tie export</b> (net metering) paid at Rs ${T.export_rs_per_kwh_no_subsidy}/kWh, or Rs 2.30-2.93 with PM Surya Ghar subsidy (KERC DSPV order effective 25-Aug-2026, srtpv.bescom.org). Subsidy Rs 30,000/kW for 2 kW, Rs 18,000 for the 3rd, capped at Rs 78,000; only counted when eligibility is confirmed.</li>
+  <li><b>Hybrids never export</b> (no hybrid in the fleet sent power to the grid). Their solar is worth what the home uses in daytime plus what the battery holds. This model is within 11.5% (median) of measured output on 22 working hybrids.</li>
+  <li><b>Backup hours</b> = usable battery kWh x health x ${D.advisor.inverter_efficiency} efficiency / must-run kW. Lead-acid health cannot be measured, so its backup may be shorter.</li>
+  <li><b>Real-world backup check</b>: if more than 5% of this home's measured cuts ended in a low-battery shutdown (fault E03), the current battery is not counted as covering outages, whatever the full-battery calculation says.</li>
+  <li><b>Payback</b> = pay now / monthly saving; "never" if there is no saving. <b>10-year cost</b> = pay now + 120 months of bills, flat tariff, battery replacements not included.</li>
+  <li><b>Honest-money rule</b>: a purchase made only to save money is recommended only if it pays back within ${Math.round(D.advisor.max_payback_months/12)} years and cuts the 10-year cost by 5% or more. Otherwise the answer is to buy nothing.</li></ul>`;
+}
+fillSelects(); assumptions();
+["area","units","kw","gj","crit","budget","roof","subok","peak","circ","dshare","need","soh","shut"].forEach(id => $(id).addEventListener("input", run));
+$("sys").addEventListener("change", () => loadDemo($("sys").value.split(":")[1]));
+loadDemo(Object.keys(D.demos)[0]);
+</script>
+</body>
+</html>

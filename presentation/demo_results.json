@@ -1,0 +1,4033 @@
+{
+ "engine_version": "2.0.0",
+ "demos": [
+  {
+   "id": "SV-0030",
+   "label": "Overloaded solar hybrid, Koramangala",
+   "why": "Inverter trips when the second AC starts (6,400 overload faults)",
+   "input": {
+    "customer_type": "existing",
+    "area": "Koramangala",
+    "appliances": [
+     {
+      "id": "fridge",
+      "name": "Refrigerator",
+      "watts": 200,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "ac1",
+      "name": "1.5-ton AC (bedroom)",
+      "watts": 1500,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "fans",
+      "name": "Ceiling fan",
+      "watts": 75,
+      "qty": 4,
+      "must_run": true
+     },
+     {
+      "id": "lights",
+      "name": "LED light",
+      "watts": 15,
+      "qty": 10,
+      "must_run": true
+     },
+     {
+      "id": "tv",
+      "name": "Television",
+      "watts": 120,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "router",
+      "name": "Wi-Fi router",
+      "watts": 20,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "laptop",
+      "name": "Laptop",
+      "watts": 65,
+      "qty": 2,
+      "must_run": true
+     },
+     {
+      "id": "desktop",
+      "name": "Desktop PC",
+      "watts": 80,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "ac2",
+      "name": "Second 1.5-ton AC",
+      "watts": 1500,
+      "qty": 1,
+      "must_run": false
+     },
+     {
+      "id": "geyser",
+      "name": "Water heater",
+      "watts": 2000,
+      "qty": 1,
+      "must_run": false
+     }
+    ],
+    "critical_load_w": 2500,
+    "backup_minutes_needed": 30,
+    "monthly_units": 497,
+    "sanctioned_kw": 7,
+    "gj_entitlement": 0,
+    "budget_rs": 60000,
+    "roof_kwp": 3,
+    "subsidy_confirmed": false,
+    "install_quote_rs": null,
+    "existing": {
+     "sku": "HELIOS-3750",
+     "system_type": "solar_hybrid",
+     "rated_w": 3000,
+     "system_voltage_v": 48,
+     "battery_chemistry": "lfp",
+     "battery_capacity_ah": 100,
+     "battery_age_years": 2.24,
+     "soh_pct": 91.5999984741211,
+     "pv_capacity_wp": 2500,
+     "max_pv_wp": 4000,
+     "charger_priority": "solar_only"
+    },
+    "measured": {
+     "device_id": "SV-0030",
+     "circuit_kwh_month": 805.5,
+     "daytime_load_share": 0.7692260146141052,
+     "peak_load_w": 4111,
+     "outage_shutdown_share": 0.037037037037037035,
+     "soc_at_outage_median": 19.100000381469727,
+     "soc_at_outage_p10": 15.899999618530273,
+     "pv_kwh_month": 308.4
+    }
+   },
+   "result": {
+    "engine_version": "2.0.0",
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "base_bill": 4107,
+    "options": [
+     {
+      "id": "nothing",
+      "kind": "nothing",
+      "title": "Keep what you have",
+      "summary": "Your current system, as measured.",
+      "items": [],
+      "compatibility": [],
+      "upfront": 0,
+      "install_known": true,
+      "monthly_bill": 4107,
+      "monthly_change": 0,
+      "purpose": "none",
+      "payback_months": null,
+      "cost_5y": 246393,
+      "cost_10y": 590786,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": 0,
+      "backup_hours": 0.3,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.79,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 314,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       }
+      ]
+     },
+     {
+      "id": "fix-loads",
+      "kind": "fix",
+      "title": "Move heavy appliances off backup",
+      "summary": "Peak use 4111 W is above the 3000 W rating; your must-run load fits.",
+      "items": [
+       {
+        "sku": "SVC-CONFIG",
+        "name": "Installer visit: settings audit and re-configuration",
+        "qty": 1,
+        "unit_price": 600
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Must-run load fits the inverter",
+        "ok": true,
+        "note": "2500 W of 3000 W"
+       }
+      ],
+      "upfront": 600,
+      "install_known": true,
+      "monthly_bill": 4107,
+      "monthly_change": 0,
+      "purpose": "reliability",
+      "payback_months": null,
+      "cost_5y": 246993,
+      "cost_10y": 591386,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": 600,
+      "backup_hours": 0.3,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.79,
+      "power_ok": true,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "Moving daytime appliances off the inverter can reduce how much solar the home uses."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 600,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       }
+      ]
+     },
+     {
+      "id": "fix-settings-loads",
+      "kind": "fix",
+      "title": "Settings visit: grid top-up and move heavy appliances off backup",
+      "summary": "Your battery holds about 19% when cuts start. Hybrids that let the grid top up hold about 27%.",
+      "items": [
+       {
+        "sku": "SVC-CONFIG",
+        "name": "Installer visit: settings audit and re-configuration",
+        "qty": 1,
+        "unit_price": 600
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Charger setting allows grid charging",
+        "ok": true,
+        "note": "now solar_only"
+       },
+       {
+        "label": "Must-run load fits the inverter",
+        "ok": true,
+        "note": "2500 W of 3000 W"
+       }
+      ],
+      "upfront": 600,
+      "install_known": true,
+      "monthly_bill": 4107,
+      "monthly_change": 0,
+      "purpose": "reliability",
+      "payback_months": null,
+      "cost_5y": 246993,
+      "cost_10y": 591386,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": 600,
+      "backup_hours": 0.4,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.891,
+      "power_ok": true,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [
+       "Technician to confirm the setting on site; peer charge levels are from other homes"
+      ],
+      "notes": [
+       "Less solar is stored for the evening, so the bill may rise slightly."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 600,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 27,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 314,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start on peer hybrids",
+        "value": 27,
+        "unit": "%",
+        "kind": "OBSERVED"
+       }
+      ]
+     },
+     {
+      "id": "battery-BAT-LFP-48-50-1",
+      "kind": "battery",
+      "title": "Add a 2.43 kWh battery module",
+      "summary": "More backup and less wasted solar.",
+      "items": [
+       {
+        "sku": "BAT-LFP-48-50",
+        "name": "LithiumCore 48V 50Ah (LFP)",
+        "qty": 1,
+        "unit_price": 54000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Battery voltage matches inverter",
+        "ok": true,
+        "note": "48 V"
+       },
+       {
+        "label": "Same battery chemistry",
+        "ok": true,
+        "note": "LFP with BMS"
+       }
+      ],
+      "upfront": 54000,
+      "install_known": false,
+      "monthly_bill": 4107,
+      "monthly_change": 0,
+      "purpose": "reliability",
+      "payback_months": null,
+      "cost_5y": 300393,
+      "cost_10y": 644786,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": 54000,
+      "backup_hours": 0.5,
+      "backup_hours_worst": 0.4,
+      "outage_coverage": 0.891,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [
+       "Technician to confirm the new module pairs with the existing BMS"
+      ],
+      "notes": [],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 54000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 6.88,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 314,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       }
+      ]
+     },
+     {
+      "id": "battery-BAT-LFP-48-100-1",
+      "kind": "battery",
+      "title": "Add a 4.86 kWh battery module",
+      "summary": "More backup and less wasted solar.",
+      "items": [
+       {
+        "sku": "BAT-LFP-48-100",
+        "name": "LithiumCore 48V 100Ah (LFP)",
+        "qty": 1,
+        "unit_price": 98000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Battery voltage matches inverter",
+        "ok": true,
+        "note": "48 V"
+       },
+       {
+        "label": "Same battery chemistry",
+        "ok": true,
+        "note": "LFP with BMS"
+       }
+      ],
+      "upfront": 98000,
+      "install_known": false,
+      "monthly_bill": 4107,
+      "monthly_change": 0,
+      "purpose": "reliability",
+      "payback_months": null,
+      "cost_5y": 344393,
+      "cost_10y": 688786,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": 98000,
+      "backup_hours": 0.6,
+      "backup_hours_worst": 0.5,
+      "outage_coverage": 0.933,
+      "power_ok": false,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [
+       "Technician to confirm the new module pairs with the existing BMS"
+      ],
+      "notes": [],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 9.309999999999999,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 314,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       }
+      ]
+     },
+     {
+      "id": "solar-1",
+      "kind": "solar",
+      "title": "1 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "1 kWp <= 7 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 84000,
+      "install_known": true,
+      "monthly_bill": 3310,
+      "monthly_change": -797,
+      "purpose": "savings",
+      "payback_months": 105.4,
+      "cost_5y": 282582,
+      "cost_10y": 579164,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": -11622,
+      "backup_hours": 0.3,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.79,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": false,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "About 126 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 3310,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 84000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-1-sub",
+      "kind": "solar",
+      "title": "1 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "1 kWp <= 7 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 54000,
+      "install_known": true,
+      "monthly_bill": 3310,
+      "monthly_change": -797,
+      "purpose": "savings",
+      "payback_months": 67.8,
+      "cost_5y": 252582,
+      "cost_10y": 549164,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": -41622,
+      "backup_hours": 0.3,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.79,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price"
+      ],
+      "notes": [
+       "About 126 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 3310,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 84000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -30000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-2",
+      "kind": "solar",
+      "title": "2 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 2,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "2 kWp <= 7 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "2000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 126000,
+      "install_known": true,
+      "monthly_bill": 2513,
+      "monthly_change": -1594,
+      "purpose": "savings",
+      "payback_months": 79.1,
+      "cost_5y": 276771,
+      "cost_10y": 525542,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": -65244,
+      "backup_hours": 0.3,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.79,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": false,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "About 251 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 2513,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 126000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 251,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-2-sub",
+      "kind": "solar",
+      "title": "2 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 2,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "2 kWp <= 7 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "2000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 66000,
+      "install_known": true,
+      "monthly_bill": 2513,
+      "monthly_change": -1594,
+      "purpose": "savings",
+      "payback_months": 41.4,
+      "cost_5y": 216771,
+      "cost_10y": 465542,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": -125244,
+      "backup_hours": 0.3,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.79,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": false,
+      "meets_needs": false,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price"
+      ],
+      "notes": [
+       "About 251 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 2513,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 126000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -60000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 251,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-3",
+      "kind": "solar",
+      "title": "3 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 3,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "3 kWp <= 7 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "3000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 168000,
+      "install_known": true,
+      "monthly_bill": 1716,
+      "monthly_change": -2391,
+      "purpose": "savings",
+      "payback_months": 70.3,
+      "cost_5y": 270960,
+      "cost_10y": 471920,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": -118866,
+      "backup_hours": 0.3,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.79,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": false,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "About 377 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 1716,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 168000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 377,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-3-sub",
+      "kind": "solar",
+      "title": "3 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 3,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "3 kWp <= 7 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "3000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 90000,
+      "install_known": true,
+      "monthly_bill": 1716,
+      "monthly_change": -2391,
+      "purpose": "savings",
+      "payback_months": 37.6,
+      "cost_5y": 192960,
+      "cost_10y": 393920,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": -196866,
+      "backup_hours": 0.3,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.79,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": false,
+      "meets_needs": false,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price"
+      ],
+      "notes": [
+       "About 377 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 1716,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 168000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -78000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 377,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "expand-1",
+      "kind": "solar_expand",
+      "title": "Add 1 kWp panels to your hybrid",
+      "summary": "Your hybrid cannot export: extra panels only help if the home can use the power.",
+      "items": [
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "3500 Wp <= 4000 Wp"
+       }
+      ],
+      "upfront": 42000,
+      "install_known": true,
+      "monthly_bill": 3335,
+      "monthly_change": -772,
+      "purpose": "savings",
+      "payback_months": 54.4,
+      "cost_5y": 242082,
+      "cost_10y": 540164,
+      "replacement_10y": 98000,
+      "extra_10y_vs_nothing": -50622,
+      "backup_hours": 0.3,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.79,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 4107,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 3335,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 42000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.45,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 19,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 439,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       }
+      ]
+     }
+    ],
+    "shortlist": [
+     "nothing",
+     "expand-1",
+     "fix-loads",
+     "battery-BAT-LFP-48-50-1"
+    ],
+    "recommended_id": null,
+    "headline": "Nothing fits both your must-run load and your budget.",
+    "reasons": [
+     "No catalogue option carries this must-run load for the backup time needed. Reduce the must-run list or the backup time."
+    ]
+   }
+  },
+  {
+   "id": "SV-0019",
+   "label": "Small battery, fast wear, Whitefield",
+   "why": "Battery ran out in some cuts; health falling fast; solar wasted at midday",
+   "input": {
+    "customer_type": "existing",
+    "area": "Whitefield",
+    "appliances": [
+     {
+      "id": "fridge",
+      "name": "Refrigerator",
+      "watts": 200,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "fans",
+      "name": "Ceiling fan",
+      "watts": 75,
+      "qty": 5,
+      "must_run": true
+     },
+     {
+      "id": "lights",
+      "name": "LED light",
+      "watts": 15,
+      "qty": 10,
+      "must_run": true
+     },
+     {
+      "id": "tv",
+      "name": "Television",
+      "watts": 120,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "router",
+      "name": "Wi-Fi router",
+      "watts": 20,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "laptop",
+      "name": "Laptop",
+      "watts": 65,
+      "qty": 2,
+      "must_run": true
+     },
+     {
+      "id": "purifier",
+      "name": "Water purifier",
+      "watts": 60,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "desktop",
+      "name": "Desktop PC",
+      "watts": 80,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "chargers",
+      "name": "Phone charger",
+      "watts": 10,
+      "qty": 4,
+      "must_run": true
+     },
+     {
+      "id": "stb",
+      "name": "Set-top box",
+      "watts": 25,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "wm",
+      "name": "Washing machine",
+      "watts": 500,
+      "qty": 1,
+      "must_run": false
+     }
+    ],
+    "critical_load_w": 1200,
+    "backup_minutes_needed": 60,
+    "monthly_units": 167,
+    "sanctioned_kw": 5,
+    "gj_entitlement": 0,
+    "budget_rs": 120000,
+    "roof_kwp": 2,
+    "subsidy_confirmed": false,
+    "install_quote_rs": null,
+    "existing": {
+     "sku": "HELIOS-3750",
+     "system_type": "solar_hybrid",
+     "rated_w": 3000,
+     "system_voltage_v": 48,
+     "battery_chemistry": "lfp",
+     "battery_capacity_ah": 50,
+     "battery_age_years": 2.68,
+     "soh_pct": 87.30000305175781,
+     "pv_capacity_wp": 4000,
+     "max_pv_wp": 4000,
+     "charger_priority": "solar_only"
+    },
+    "measured": {
+     "device_id": "SV-0019",
+     "circuit_kwh_month": 377.2,
+     "daytime_load_share": 0.47393038868904114,
+     "peak_load_w": 1376,
+     "outage_shutdown_share": 0.14847161572052403,
+     "soc_at_outage_median": 64.19999694824219,
+     "soc_at_outage_p10": 16.979999923706053,
+     "pv_kwh_month": 210.4
+    }
+   },
+   "result": {
+    "engine_version": "2.0.0",
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "base_bill": 1777,
+    "options": [
+     {
+      "id": "nothing",
+      "kind": "nothing",
+      "title": "Keep what you have",
+      "summary": "Your current system, as measured.",
+      "items": [],
+      "compatibility": [],
+      "upfront": 0,
+      "install_known": true,
+      "monthly_bill": 1777,
+      "monthly_change": 0,
+      "purpose": "none",
+      "payback_months": null,
+      "cost_5y": 106623,
+      "cost_10y": 267246,
+      "replacement_10y": 54000,
+      "extra_10y_vs_nothing": 0,
+      "backup_hours": 1,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.908,
+      "power_ok": true,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "15% of this home's measured cuts ended with the battery empty."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1777,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 1777,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 54000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 2.12,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 64,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 237,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       }
+      ]
+     },
+     {
+      "id": "battery-BAT-LFP-48-50-1",
+      "kind": "battery",
+      "title": "Add a 2.43 kWh battery module",
+      "summary": "More backup and less wasted solar.",
+      "items": [
+       {
+        "sku": "BAT-LFP-48-50",
+        "name": "LithiumCore 48V 50Ah (LFP)",
+        "qty": 1,
+        "unit_price": 54000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Battery voltage matches inverter",
+        "ok": true,
+        "note": "48 V"
+       },
+       {
+        "label": "Same battery chemistry",
+        "ok": true,
+        "note": "LFP with BMS"
+       }
+      ],
+      "upfront": 54000,
+      "install_known": false,
+      "monthly_bill": 1365,
+      "monthly_change": -412,
+      "purpose": "both",
+      "payback_months": null,
+      "cost_5y": 135875,
+      "cost_10y": 271750,
+      "replacement_10y": 54000,
+      "extra_10y_vs_nothing": 4504,
+      "backup_hours": 2.2,
+      "backup_hours_worst": 0.6,
+      "outage_coverage": 0.985,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": true,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [
+       "Technician to confirm the new module pairs with the existing BMS"
+      ],
+      "notes": [],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1777,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 1365,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 54000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 54000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 4.55,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 64,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 304,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       }
+      ]
+     },
+     {
+      "id": "battery-BAT-LFP-48-100-1",
+      "kind": "battery",
+      "title": "Add a 4.86 kWh battery module",
+      "summary": "More backup and less wasted solar.",
+      "items": [
+       {
+        "sku": "BAT-LFP-48-100",
+        "name": "LithiumCore 48V 100Ah (LFP)",
+        "qty": 1,
+        "unit_price": 98000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Battery voltage matches inverter",
+        "ok": true,
+        "note": "48 V"
+       },
+       {
+        "label": "Same battery chemistry",
+        "ok": true,
+        "note": "LFP with BMS"
+       }
+      ],
+      "upfront": 98000,
+      "install_known": false,
+      "monthly_bill": 952,
+      "monthly_change": -825,
+      "purpose": "both",
+      "payback_months": null,
+      "cost_5y": 155127,
+      "cost_10y": 266254,
+      "replacement_10y": 54000,
+      "extra_10y_vs_nothing": -992,
+      "backup_hours": 3.4,
+      "backup_hours_worst": 0.9,
+      "outage_coverage": 0.992,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": true,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [
+       "Technician to confirm the new module pairs with the existing BMS"
+      ],
+      "notes": [],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1777,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 952,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 98000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 54000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 6.9799999999999995,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 64,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar used at home",
+        "value": 371,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       }
+      ]
+     },
+     {
+      "id": "solar-1",
+      "kind": "solar",
+      "title": "1 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "1 kWp <= 5 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 84000,
+      "install_known": true,
+      "monthly_bill": 980,
+      "monthly_change": -797,
+      "purpose": "savings",
+      "payback_months": 105.4,
+      "cost_5y": 142812,
+      "cost_10y": 255624,
+      "replacement_10y": 54000,
+      "extra_10y_vs_nothing": -11622,
+      "backup_hours": 1,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.908,
+      "power_ok": true,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "About 126 kWh a month at the fleet's measured 1506 kWh per kWp per year.",
+       "15% of this home's measured cuts ended with the battery empty."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1777,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 980,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 84000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 54000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 2.12,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 64,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-1-sub",
+      "kind": "solar",
+      "title": "1 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "1 kWp <= 5 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 54000,
+      "install_known": true,
+      "monthly_bill": 980,
+      "monthly_change": -797,
+      "purpose": "savings",
+      "payback_months": 67.8,
+      "cost_5y": 112812,
+      "cost_10y": 225624,
+      "replacement_10y": 54000,
+      "extra_10y_vs_nothing": -41622,
+      "backup_hours": 1,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.908,
+      "power_ok": true,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price"
+      ],
+      "notes": [
+       "About 126 kWh a month at the fleet's measured 1506 kWh per kWp per year.",
+       "15% of this home's measured cuts ended with the battery empty."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1777,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 980,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 84000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -30000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 54000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 2.12,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 64,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-2",
+      "kind": "solar",
+      "title": "2 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 2,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "2 kWp <= 5 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "2000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 126000,
+      "install_known": true,
+      "monthly_bill": 376,
+      "monthly_change": -1401,
+      "purpose": "savings",
+      "payback_months": 89.9,
+      "cost_5y": 148544,
+      "cost_10y": 225087,
+      "replacement_10y": 54000,
+      "extra_10y_vs_nothing": -42159,
+      "backup_hours": 1,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.908,
+      "power_ok": true,
+      "backup_ok": false,
+      "budget_ok": false,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "About 251 kWh a month at the fleet's measured 1506 kWh per kWp per year.",
+       "15% of this home's measured cuts ended with the battery empty."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1777,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 376,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 126000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 54000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 2.12,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 64,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 251,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 84,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 324,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-2-sub",
+      "kind": "solar",
+      "title": "2 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 2,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "2 kWp <= 5 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "2000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 66000,
+      "install_known": true,
+      "monthly_bill": 507,
+      "monthly_change": -1270,
+      "purpose": "savings",
+      "payback_months": 52,
+      "cost_5y": 96407,
+      "cost_10y": 180814,
+      "replacement_10y": 54000,
+      "extra_10y_vs_nothing": -86432,
+      "backup_hours": 1,
+      "backup_hours_worst": 0.3,
+      "outage_coverage": 0.908,
+      "power_ok": true,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price"
+      ],
+      "notes": [
+       "About 251 kWh a month at the fleet's measured 1506 kWh per kWp per year.",
+       "15% of this home's measured cuts ended with the battery empty."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1777,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 507,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 126000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -60000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 54000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 2.12,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 64,
+        "unit": "%",
+        "kind": "OBSERVED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 251,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 84,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 193,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     }
+    ],
+    "shortlist": [
+     "nothing",
+     "battery-BAT-LFP-48-100-1",
+     "solar-1"
+    ],
+    "recommended_id": "battery-BAT-LFP-48-100-1",
+    "headline": "Add a 4.86 kWh battery module",
+    "reasons": [
+     "15% of your measured cuts ended with the battery empty.",
+     "Over 10 years it costs Rs 992 less than keeping what you have.",
+     "Keeps 1200 W on for about 3.4 h, covering 99% of cuts in Whitefield."
+    ]
+   }
+  },
+  {
+   "id": "SV-0047",
+   "label": "Oversized UPS, Indiranagar",
+   "why": "3,750 VA unit carrying ~160 W where cuts last minutes; Gruha Jyothi home",
+   "input": {
+    "customer_type": "existing",
+    "area": "Indiranagar",
+    "appliances": [
+     {
+      "id": "fridge",
+      "name": "Refrigerator",
+      "watts": 150,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "fans",
+      "name": "Ceiling fan",
+      "watts": 75,
+      "qty": 2,
+      "must_run": true
+     },
+     {
+      "id": "lights",
+      "name": "LED light",
+      "watts": 15,
+      "qty": 4,
+      "must_run": true
+     },
+     {
+      "id": "router",
+      "name": "Wi-Fi router",
+      "watts": 20,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "chargers",
+      "name": "Phone charger",
+      "watts": 10,
+      "qty": 2,
+      "must_run": true
+     },
+     {
+      "id": "tv",
+      "name": "Television",
+      "watts": 100,
+      "qty": 1,
+      "must_run": false
+     }
+    ],
+    "critical_load_w": 400,
+    "backup_minutes_needed": 15,
+    "monthly_units": 117,
+    "sanctioned_kw": 3,
+    "gj_entitlement": 127,
+    "budget_rs": 50000,
+    "roof_kwp": 3,
+    "subsidy_confirmed": false,
+    "install_quote_rs": null,
+    "existing": {
+     "sku": "ARIA-CONNECT-3750",
+     "system_type": "home_ups",
+     "rated_w": 3000,
+     "system_voltage_v": 48,
+     "battery_chemistry": "lead_acid",
+     "battery_capacity_ah": 150,
+     "battery_age_years": 2.81,
+     "soh_pct": null,
+     "pv_capacity_wp": 0,
+     "max_pv_wp": 0,
+     "charger_priority": null
+    },
+    "measured": {
+     "device_id": "SV-0047",
+     "circuit_kwh_month": 117.2,
+     "daytime_load_share": 0.5009497404098511,
+     "peak_load_w": 429,
+     "outage_shutdown_share": 0,
+     "soc_at_outage_median": 100,
+     "soc_at_outage_p10": 100,
+     "pv_kwh_month": null
+    }
+   },
+   "result": {
+    "engine_version": "2.0.0",
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "base_bill": 0,
+    "options": [
+     {
+      "id": "nothing",
+      "kind": "nothing",
+      "title": "Keep what you have",
+      "summary": "Your current system, as measured.",
+      "items": [],
+      "compatibility": [],
+      "upfront": 0,
+      "install_known": true,
+      "monthly_bill": 0,
+      "monthly_change": 0,
+      "purpose": "none",
+      "payback_months": null,
+      "cost_5y": 58000,
+      "cost_10y": 174000,
+      "replacement_10y": 174000,
+      "extra_10y_vs_nothing": 0,
+      "backup_hours": 13,
+      "backup_hours_worst": 13,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": true,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "Lead-acid health cannot be measured remotely; real backup may be shorter."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 174000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 5.76,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       }
+      ]
+     },
+     {
+      "id": "battery-BAT-TUB-200-4",
+      "kind": "battery",
+      "title": "Replace battery with 4 x TallTubular 200Ah 12V (lead-acid)",
+      "summary": "More backup on your current inverter.",
+      "items": [
+       {
+        "sku": "BAT-TUB-200",
+        "name": "TallTubular 200Ah 12V (lead-acid)",
+        "qty": 4,
+        "unit_price": 18500
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Battery voltage matches inverter",
+        "ok": true,
+        "note": "48 V"
+       },
+       {
+        "label": "Same battery chemistry",
+        "ok": true,
+        "note": "Lead-acid"
+       }
+      ],
+      "upfront": 74000,
+      "install_known": false,
+      "monthly_bill": 0,
+      "monthly_change": 0,
+      "purpose": "reliability",
+      "payback_months": null,
+      "cost_5y": 148000,
+      "cost_10y": 222000,
+      "replacement_10y": 148000,
+      "extra_10y_vs_nothing": 48000,
+      "backup_hours": 17.3,
+      "backup_hours_worst": 17.3,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 74000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 148000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 7.68,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       }
+      ]
+     },
+     {
+      "id": "rightsize-ARIA-PRO-1000",
+      "kind": "system",
+      "title": "Right-size to Suryavolt Aria Pro 1000",
+      "summary": "A smaller unit and battery that still carry your peak use; cheaper battery replacements from now on.",
+      "items": [
+       {
+        "sku": "ARIA-PRO-1000",
+        "name": "Suryavolt Aria Pro 1000",
+        "qty": 1,
+        "unit_price": 7600
+       },
+       {
+        "sku": "BAT-TUB-100",
+        "name": "TallTubular 100Ah 12V (lead-acid)",
+        "qty": 1,
+        "unit_price": 11500
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Rating covers measured peak with headroom",
+        "ok": true,
+        "note": "800 W >= 515 W"
+       }
+      ],
+      "upfront": 19100,
+      "install_known": false,
+      "monthly_bill": 0,
+      "monthly_change": 0,
+      "purpose": "savings",
+      "payback_months": null,
+      "cost_5y": 30600,
+      "cost_10y": 42100,
+      "replacement_10y": 23000,
+      "extra_10y_vs_nothing": -131900,
+      "backup_hours": 2.2,
+      "backup_hours_worst": 2.2,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": true,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [
+       "Salesperson to confirm the customer accepts a smaller unit"
+      ],
+      "notes": [
+       "Savings come from cheaper battery replacements, which depend on the assumed battery life."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 19100,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 23000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 0.96,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       }
+      ]
+     },
+     {
+      "id": "solar-1",
+      "kind": "solar",
+      "title": "1 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "1 kWp <= 3 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 84000,
+      "install_known": true,
+      "monthly_bill": -33,
+      "monthly_change": -33,
+      "purpose": "savings",
+      "payback_months": 2559,
+      "cost_5y": 140030,
+      "cost_10y": 254061,
+      "replacement_10y": 174000,
+      "extra_10y_vs_nothing": 80061,
+      "backup_hours": 13,
+      "backup_hours_worst": 13,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [
+       "Confirm export payment for a Gruha Jyothi home"
+      ],
+      "notes": [
+       "About 126 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": -33,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 84000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 174000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 5.76,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 9,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 33,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-1-sub",
+      "kind": "solar",
+      "title": "1 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "1 kWp <= 3 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 54000,
+      "install_known": true,
+      "monthly_bill": -20,
+      "monthly_change": -20,
+      "purpose": "savings",
+      "payback_months": 2760.8,
+      "cost_5y": 110826,
+      "cost_10y": 225653,
+      "replacement_10y": 174000,
+      "extra_10y_vs_nothing": 51653,
+      "backup_hours": 13,
+      "backup_hours_worst": 13,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": true,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price",
+       "Confirm export payment for a Gruha Jyothi home"
+      ],
+      "notes": [
+       "About 126 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": -20,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 84000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -30000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 174000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 5.76,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 9,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 20,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-2",
+      "kind": "solar",
+      "title": "2 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 2,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "2 kWp <= 3 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "2000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 126000,
+      "install_known": true,
+      "monthly_bill": -517,
+      "monthly_change": -517,
+      "purpose": "savings",
+      "payback_months": 243.6,
+      "cost_5y": 152964,
+      "cost_10y": 237927,
+      "replacement_10y": 174000,
+      "extra_10y_vs_nothing": 63927,
+      "backup_hours": 13,
+      "backup_hours_worst": 13,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [
+       "Confirm export payment for a Gruha Jyothi home"
+      ],
+      "notes": [
+       "About 251 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": -517,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 126000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 174000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 5.76,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 251,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 134,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 517,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-2-sub",
+      "kind": "solar",
+      "title": "2 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 2,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "2 kWp <= 3 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "2000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 66000,
+      "install_known": true,
+      "monthly_bill": -308,
+      "monthly_change": -308,
+      "purpose": "savings",
+      "payback_months": 214.1,
+      "cost_5y": 105507,
+      "cost_10y": 203014,
+      "replacement_10y": 174000,
+      "extra_10y_vs_nothing": 29014,
+      "backup_hours": 13,
+      "backup_hours_worst": 13,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": true,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price",
+       "Confirm export payment for a Gruha Jyothi home"
+      ],
+      "notes": [
+       "About 251 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": -308,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 126000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -60000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 174000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 5.76,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 251,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 134,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 308,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-3",
+      "kind": "solar",
+      "title": "3 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 3,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "3 kWp <= 3 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "3000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 168000,
+      "install_known": true,
+      "monthly_bill": -1002,
+      "monthly_change": -1002,
+      "purpose": "savings",
+      "payback_months": 167.7,
+      "cost_5y": 165897,
+      "cost_10y": 221794,
+      "replacement_10y": 174000,
+      "extra_10y_vs_nothing": 47794,
+      "backup_hours": 13,
+      "backup_hours_worst": 13,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [
+       "Confirm export payment for a Gruha Jyothi home"
+      ],
+      "notes": [
+       "About 377 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": -1002,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 168000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 174000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 5.76,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 377,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 260,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 1002,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-3-sub",
+      "kind": "solar",
+      "title": "3 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 3,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "3 kWp <= 3 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "3000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 90000,
+      "install_known": true,
+      "monthly_bill": -644,
+      "monthly_change": -644,
+      "purpose": "savings",
+      "payback_months": 139.8,
+      "cost_5y": 109385,
+      "cost_10y": 186769,
+      "replacement_10y": 174000,
+      "extra_10y_vs_nothing": 12769,
+      "backup_hours": 13,
+      "backup_hours_worst": 13,
+      "outage_coverage": 1,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": false,
+      "meets_needs": true,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price",
+       "Confirm export payment for a Gruha Jyothi home"
+      ],
+      "notes": [
+       "About 377 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": -644,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 168000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -78000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 174000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 5.76,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 377,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 260,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 644,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     }
+    ],
+    "shortlist": [
+     "nothing",
+     "rightsize-ARIA-PRO-1000",
+     "solar-3",
+     "battery-BAT-TUB-200-4"
+    ],
+    "recommended_id": "rightsize-ARIA-PRO-1000",
+    "headline": "Right-size to Suryavolt Aria Pro 1000",
+    "reasons": [
+     "Your unit is rated 3000 W but your measured peak is 429 W; a smaller pure-sine unit carries it with headroom.",
+     "Over 10 years it costs Rs 1,31,900 less than keeping what you have.",
+     "Keeps 400 W on for about 2.2 h, covering 100% of cuts in Indiranagar."
+    ]
+   }
+  },
+  {
+   "id": "walkin-whitefield",
+   "label": "Walk-in customer, Whitefield",
+   "why": "No Suryavolt equipment; wants backup for essentials and asks about solar",
+   "input": {
+    "customer_type": "new",
+    "area": "Whitefield",
+    "appliances": [
+     {
+      "id": "fridge",
+      "name": "Refrigerator",
+      "watts": 200,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "fans",
+      "name": "Ceiling fan",
+      "watts": 75,
+      "qty": 3,
+      "must_run": true
+     },
+     {
+      "id": "lights",
+      "name": "LED light",
+      "watts": 15,
+      "qty": 6,
+      "must_run": true
+     },
+     {
+      "id": "router",
+      "name": "Wi-Fi router",
+      "watts": 20,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "tv",
+      "name": "Television",
+      "watts": 65,
+      "qty": 1,
+      "must_run": true
+     },
+     {
+      "id": "ac",
+      "name": "1.5-ton AC",
+      "watts": 1500,
+      "qty": 1,
+      "must_run": false
+     }
+    ],
+    "critical_load_w": 600,
+    "backup_minutes_needed": 60,
+    "monthly_units": 180,
+    "sanctioned_kw": 4,
+    "gj_entitlement": 0,
+    "roof_kwp": 2,
+    "budget_rs": 90000,
+    "subsidy_confirmed": false,
+    "install_quote_rs": null,
+    "existing": null,
+    "measured": null
+   },
+   "result": {
+    "engine_version": "2.0.0",
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "base_bill": 1707,
+    "options": [
+     {
+      "id": "nothing",
+      "kind": "nothing",
+      "title": "Buy nothing",
+      "summary": "No backup; your bill stays as it is.",
+      "items": [],
+      "compatibility": [],
+      "upfront": 0,
+      "install_known": true,
+      "monthly_bill": 1707,
+      "monthly_change": 0,
+      "purpose": "none",
+      "payback_months": null,
+      "cost_5y": 102420,
+      "cost_10y": 204840,
+      "replacement_10y": 0,
+      "extra_10y_vs_nothing": 0,
+      "backup_hours": null,
+      "backup_hours_worst": null,
+      "outage_coverage": null,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       }
+      ]
+     },
+     {
+      "id": "ups-ARIA-1100",
+      "kind": "system",
+      "title": "Suryavolt Aria 1100 with 1 x TallTubular 100Ah 12V (lead-acid)",
+      "summary": "Backup for your must-run appliances.",
+      "items": [
+       {
+        "sku": "ARIA-1100",
+        "name": "Suryavolt Aria 1100",
+        "qty": 1,
+        "unit_price": 6200
+       },
+       {
+        "sku": "BAT-TUB-100",
+        "name": "TallTubular 100Ah 12V (lead-acid)",
+        "qty": 1,
+        "unit_price": 11500
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Rating covers must-run x 1.2",
+        "ok": true,
+        "note": "760 W >= 720 W"
+       },
+       {
+        "label": "Battery voltage matches inverter",
+        "ok": true,
+        "note": "12 V"
+       },
+       {
+        "label": "Pure sine wave output",
+        "ok": false,
+        "note": "Modified sine: fans may hum; avoid for sensitive electronics"
+       }
+      ],
+      "upfront": 17700,
+      "install_known": false,
+      "monthly_bill": 1707,
+      "monthly_change": 0,
+      "purpose": "reliability",
+      "payback_months": null,
+      "cost_5y": 131620,
+      "cost_10y": 245540,
+      "replacement_10y": 23000,
+      "extra_10y_vs_nothing": 40700,
+      "backup_hours": 1.4,
+      "backup_hours_worst": null,
+      "outage_coverage": 0.956,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": true,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "Assumes the battery is full when a cut starts."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 17700,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 23000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 0.96,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       }
+      ]
+     },
+     {
+      "id": "ups-ARIA-PRO-1000",
+      "kind": "system",
+      "title": "Suryavolt Aria Pro 1000 with 1 x TallTubular 100Ah 12V (lead-acid)",
+      "summary": "Backup for your must-run appliances.",
+      "items": [
+       {
+        "sku": "ARIA-PRO-1000",
+        "name": "Suryavolt Aria Pro 1000",
+        "qty": 1,
+        "unit_price": 7600
+       },
+       {
+        "sku": "BAT-TUB-100",
+        "name": "TallTubular 100Ah 12V (lead-acid)",
+        "qty": 1,
+        "unit_price": 11500
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Rating covers must-run x 1.2",
+        "ok": true,
+        "note": "800 W >= 720 W"
+       },
+       {
+        "label": "Battery voltage matches inverter",
+        "ok": true,
+        "note": "12 V"
+       },
+       {
+        "label": "Pure sine wave output",
+        "ok": true,
+        "note": "Safe for electronics"
+       }
+      ],
+      "upfront": 19100,
+      "install_known": false,
+      "monthly_bill": 1707,
+      "monthly_change": 0,
+      "purpose": "reliability",
+      "payback_months": null,
+      "cost_5y": 133020,
+      "cost_10y": 246940,
+      "replacement_10y": 23000,
+      "extra_10y_vs_nothing": 42100,
+      "backup_hours": 1.4,
+      "backup_hours_worst": null,
+      "outage_coverage": 0.956,
+      "power_ok": true,
+      "backup_ok": true,
+      "budget_ok": true,
+      "meets_needs": true,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "Assumes the battery is full when a cut starts."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 19100,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Installation (not quoted, excluded)",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 23000,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Usable battery energy",
+        "value": 0.96,
+        "unit": "kWh",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Charge at outage start (typical)",
+        "value": 100,
+        "unit": "%",
+        "kind": "ASSUMED"
+       }
+      ]
+     },
+     {
+      "id": "solar-1",
+      "kind": "solar",
+      "title": "1 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "1 kWp <= 4 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 84000,
+      "install_known": true,
+      "monthly_bill": 910,
+      "monthly_change": -797,
+      "purpose": "savings",
+      "payback_months": 105.4,
+      "cost_5y": 138609,
+      "cost_10y": 193218,
+      "replacement_10y": 0,
+      "extra_10y_vs_nothing": -11622,
+      "backup_hours": null,
+      "backup_hours_worst": null,
+      "outage_coverage": null,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "About 126 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 910,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 84000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-1-sub",
+      "kind": "solar",
+      "title": "1 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 1,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "1 kWp <= 4 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "1000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 54000,
+      "install_known": true,
+      "monthly_bill": 910,
+      "monthly_change": -797,
+      "purpose": "savings",
+      "payback_months": 67.8,
+      "cost_5y": 108609,
+      "cost_10y": 163218,
+      "replacement_10y": 0,
+      "extra_10y_vs_nothing": -41622,
+      "backup_hours": null,
+      "backup_hours_worst": null,
+      "outage_coverage": null,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price"
+      ],
+      "notes": [
+       "About 126 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 910,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 84000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -30000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 126,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 0,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 0,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-2",
+      "kind": "solar",
+      "title": "2 kWp rooftop solar",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 2,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "2 kWp <= 4 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "2000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 126000,
+      "install_known": true,
+      "monthly_bill": 276,
+      "monthly_change": -1431,
+      "purpose": "savings",
+      "payback_months": 88,
+      "cost_5y": 142555,
+      "cost_10y": 159109,
+      "replacement_10y": 0,
+      "extra_10y_vs_nothing": -45731,
+      "backup_hours": null,
+      "backup_hours_worst": null,
+      "outage_coverage": null,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": false,
+      "meets_needs": false,
+      "needs_subsidy": false,
+      "review_flags": [],
+      "notes": [
+       "About 251 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 276,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 126000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 251,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 71,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 274,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     },
+     {
+      "id": "solar-2-sub",
+      "kind": "solar",
+      "title": "2 kWp rooftop solar with PM Surya Ghar subsidy",
+      "summary": "Lowers the bill; gives no backup during cuts.",
+      "items": [
+       {
+        "sku": "HELIOS-GT-3K",
+        "name": "Suryavolt Helios GT 3K",
+        "qty": 1,
+        "unit_price": 42000
+       },
+       {
+        "sku": "PV-KIT-1KW",
+        "name": "Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",
+        "qty": 2,
+        "unit_price": 42000
+       }
+      ],
+      "compatibility": [
+       {
+        "label": "Within sanctioned load",
+        "ok": true,
+        "note": "2 kWp <= 4 kW"
+       },
+       {
+        "label": "Within inverter PV limit",
+        "ok": true,
+        "note": "2000 Wp <= 3600 Wp"
+       }
+      ],
+      "upfront": 66000,
+      "install_known": true,
+      "monthly_bill": 387,
+      "monthly_change": -1320,
+      "purpose": "savings",
+      "payback_months": 50,
+      "cost_5y": 89201,
+      "cost_10y": 112402,
+      "replacement_10y": 0,
+      "extra_10y_vs_nothing": -92438,
+      "backup_hours": null,
+      "backup_hours_worst": null,
+      "outage_coverage": null,
+      "power_ok": false,
+      "backup_ok": false,
+      "budget_ok": true,
+      "meets_needs": false,
+      "needs_subsidy": true,
+      "review_flags": [
+       "Confirm PM Surya Ghar eligibility before quoting this price"
+      ],
+      "notes": [
+       "About 251 kWh a month at the fleet's measured 1506 kWh per kWp per year."
+      ],
+      "breakdown": [
+       {
+        "label": "Bill today",
+        "value": 1707,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Bill with this option",
+        "value": 387,
+        "unit": "Rs/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Hardware at catalogue price",
+        "value": 126000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "PM Surya Ghar subsidy",
+        "value": -60000,
+        "unit": "Rs",
+        "kind": "EXTERNAL"
+       },
+       {
+        "label": "Battery replacements in 10 years",
+        "value": 0,
+        "unit": "Rs",
+        "kind": "ASSUMED"
+       },
+       {
+        "label": "Solar generated",
+        "value": 251,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Exported (credited)",
+        "value": 71,
+        "unit": "kWh/month",
+        "kind": "CALCULATED"
+       },
+       {
+        "label": "Export credit",
+        "value": 163,
+        "unit": "Rs/month",
+        "kind": "EXTERNAL"
+       }
+      ]
+     }
+    ],
+    "shortlist": [
+     "nothing",
+     "ups-ARIA-1100",
+     "solar-1"
+    ],
+    "recommended_id": "ups-ARIA-1100",
+    "headline": "Suryavolt Aria 1100 with 1 x TallTubular 100Ah 12V (lead-acid)",
+    "reasons": [
+     "Without a system nothing stays on during a cut.",
+     "Costs Rs 40,700 more over 10 years than doing nothing: this buys reliability, not savings.",
+     "Keeps 600 W on for about 1.4 h, covering 96% of cuts in Whitefield."
+    ]
+   }
+  }
+ ]
+}

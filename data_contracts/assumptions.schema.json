@@ -1,0 +1,166 @@
+{
+ "type": "array",
+ "items": {
+  "type": "object",
+  "properties": {
+   "id": {
+    "type": "string"
+   },
+   "label": {
+    "type": "string"
+   },
+   "value": {
+    "type": "number"
+   },
+   "unit": {
+    "type": "string"
+   },
+   "kind": {
+    "enum": [
+     "OBSERVED",
+     "CALCULATED",
+     "INFERRED",
+     "ASSUMED",
+     "SCENARIO",
+     "EXTERNAL"
+    ]
+   },
+   "source": {
+    "type": "string"
+   },
+   "rationale": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "id",
+   "label",
+   "value",
+   "unit",
+   "kind",
+   "source"
+  ],
+  "additionalProperties": true
+ },
+ "allOf": [
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "inverter_efficiency"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "rte_lead_acid"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "rte_lfp"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "life_lead_acid_years"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "life_lfp_years"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "inverter_headroom"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "max_payback_months"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "max_shutdown_share"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "min_saving_share_10y"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "daytime_load_share_default"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "solar_yield_kwh_per_kwp"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "lead_usable_per_kwh_nominal"
+     }
+    }
+   }
+  },
+  {
+   "contains": {
+    "properties": {
+     "id": {
+      "const": "lfp_usable_per_kwh_nominal"
+     }
+    }
+   }
+  }
+ ],
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/assumptions.schema.json"
+}

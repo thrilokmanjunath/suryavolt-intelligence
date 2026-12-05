@@ -1,0 +1,111 @@
+@import "tailwindcss";
+/* Latin and Latin Extended only: covers English, the rupee sign and the minus sign. */
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-600.css";
+@import "@fontsource/barlow-semi-condensed/latin-500.css";
+@import "@fontsource/barlow-semi-condensed/latin-ext-500.css";
+@import "@fontsource/barlow-semi-condensed/latin-600.css";
+@import "@fontsource/barlow-semi-condensed/latin-ext-600.css";
+
+/*
+  Suryavolt Intelligence design tokens (see documentation/design_system.md).
+  Idea: an inverter's nameplate and status strip. Semi-condensed display type like rating
+  plates, a deep navy rail like the equipment enclosure, one teal signal colour for
+  "act here", and severity colours that only ever mean severity.
+*/
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Barlow Semi Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #13222d;
+  --color-ink-2: #3d4c57;
+  --color-ink-3: #5a6974;
+  --color-surface: #f2f5f4;
+  --color-panel: #ffffff;
+  --color-line: #dde4e2;
+  --color-line-strong: #c3cdca;
+  --color-control: #7d8b88; /* form-control and button outlines: 3.5:1 on white, 3.2:1 on surface (WCAG 1.4.11) */
+  --color-navy: #0e2a3b;
+  --color-navy-2: #173b50;
+  --color-navy-3: #24506a;
+  --color-on-navy: #e7eef1;
+  --color-on-navy-2: #a9bcc6;
+
+  --color-accent: #0b7a70;
+  --color-accent-ink: #075e56;
+  --color-accent-soft: #e1f1ee;
+
+  --color-sev3: #b3261e;
+  --color-sev3-soft: #fbeae8;
+  --color-sev2: #9a5200;
+  --color-sev2-soft: #fcefdc;
+  --color-sev1: #2f6283;
+  --color-sev1-soft: #e5eef5;
+  --color-ok: #2a7548;
+  --color-ok-soft: #e3f2e8;
+
+  --color-ev-observed: #0b6e65;
+  --color-ev-observed-bg: #e1f1ee;
+  --color-ev-calculated: #2353a0;
+  --color-ev-calculated-bg: #e7eefa;
+  --color-ev-inferred: #6a3fc0;
+  --color-ev-inferred-bg: #f0ebfb;
+  --color-ev-assumed: #855400;
+  --color-ev-assumed-bg: #fbf0d9;
+  --color-ev-scenario: #44505c;
+  --color-ev-scenario-bg: #eef1f4;
+  --color-ev-external: #2a7548;
+  --color-ev-external-bg: #e3f2e8;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1200px;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    font-feature-settings: "tnum" 0;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.005em; line-height: 1.1; margin: 0; text-wrap: balance; }
+  h1 { font-size: 2.25rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.15rem; }
+  p { margin: 0; }
+  :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  input[type="number"] { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--color-accent-soft); }
+}
+
+@layer components {
+  .num { font-variant-numeric: tabular-nums; }
+  .panel { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: var(--radius-panel); }
+  .lede { color: var(--color-ink-2); font-size: 1rem; max-width: 72ch; }
+  .muted { color: var(--color-ink-3); }
+  .hairline { border-color: var(--color-line); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .panel { border-color: #999; }
+}

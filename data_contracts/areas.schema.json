@@ -1,0 +1,176 @@
+{
+ "type": "array",
+ "minItems": 12,
+ "items": {
+  "type": "object",
+  "properties": {
+   "area": {
+    "type": "string"
+   },
+   "units": {
+    "type": "integer"
+   },
+   "device_ids": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "family_mix": {
+    "type": "object"
+   },
+   "observed": {
+    "type": "object",
+    "properties": {
+     "outage_hours_yr": {
+      "type": "number"
+     },
+     "outage_median_min": {
+      "type": "number"
+     },
+     "outage_p90_min": {
+      "type": "number"
+     },
+     "outage_events_yr": {
+      "type": "number"
+     },
+     "stress_share": {
+      "type": "number"
+     },
+     "mismatch_share": {
+      "type": "number"
+     },
+     "evening_peak_share": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "outage_hours_yr",
+     "outage_median_min",
+     "outage_p90_min",
+     "outage_events_yr",
+     "stress_share",
+     "mismatch_share",
+     "evening_peak_share"
+    ],
+    "additionalProperties": true
+   },
+   "adjusted": {
+    "type": "object",
+    "properties": {
+     "outage_hours_yr": {
+      "type": "number"
+     },
+     "outage_hours_ci": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "stress_share": {
+      "type": "number"
+     },
+     "mismatch_share": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "outage_hours_yr",
+     "outage_hours_ci",
+     "stress_share",
+     "mismatch_share"
+    ],
+    "additionalProperties": true
+   },
+   "outage_by_hour": {
+    "type": "array",
+    "minItems": 24,
+    "maxItems": 24
+   },
+   "archetype_mix": {
+    "type": "object"
+   },
+   "score": {
+    "type": "number"
+   },
+   "rank": {
+    "type": "integer"
+   },
+   "rank_p10": {
+    "type": "integer"
+   },
+   "rank_p90": {
+    "type": "integer"
+   },
+   "top3_share": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   },
+   "segment": {
+    "type": "string"
+   },
+   "what_to_sell": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "sku": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "sku",
+      "name",
+      "why"
+     ],
+     "additionalProperties": true
+    }
+   },
+   "open_alerts": {
+    "type": "integer"
+   },
+   "confidence": {
+    "enum": [
+     "High",
+     "Medium",
+     "Low"
+    ]
+   },
+   "warnings": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   }
+  },
+  "required": [
+   "area",
+   "units",
+   "device_ids",
+   "family_mix",
+   "observed",
+   "adjusted",
+   "outage_by_hour",
+   "archetype_mix",
+   "score",
+   "rank",
+   "rank_p10",
+   "rank_p90",
+   "top3_share",
+   "segment",
+   "what_to_sell",
+   "open_alerts",
+   "confidence",
+   "warnings"
+  ],
+  "additionalProperties": true
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/areas.schema.json"
+}

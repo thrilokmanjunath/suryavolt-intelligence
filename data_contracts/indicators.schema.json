@@ -1,0 +1,53 @@
+{
+ "type": "array",
+ "items": {
+  "type": "object",
+  "properties": {
+   "id": {
+    "type": "string"
+   },
+   "name": {
+    "type": "string"
+   },
+   "kind": {
+    "type": "string"
+   },
+   "definition": {
+    "type": "string"
+   },
+   "formula": {
+    "type": "string"
+   },
+   "threshold": {
+    "type": "string"
+   },
+   "rationale": {
+    "type": "string"
+   },
+   "limitations": {
+    "type": "string"
+   },
+   "appropriate_use": {
+    "type": "string"
+   },
+   "inappropriate_use": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "id",
+   "name",
+   "kind",
+   "definition",
+   "formula",
+   "threshold",
+   "rationale",
+   "limitations",
+   "appropriate_use",
+   "inappropriate_use"
+  ],
+  "additionalProperties": true
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/indicators.schema.json"
+}

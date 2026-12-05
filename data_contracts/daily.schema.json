@@ -1,0 +1,165 @@
+{
+ "type": "object",
+ "properties": {
+  "device_id": {
+   "type": "string"
+  },
+  "rows": {
+   "type": "array",
+   "minItems": 365,
+   "maxItems": 365,
+   "items": {
+    "type": "object",
+    "properties": {
+     "d": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "cov": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1.01
+     },
+     "load_kwh": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "pv_kwh": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "pv_per_kwp": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "pv_expected_per_kwp": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "grid_kwh": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "export_kwh": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "soc_min": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "soc_mean": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "temp_max": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "temp_mean": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "vbat_min": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "soh": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "imb_p95": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "anomaly": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "out_min": {
+      "type": "integer"
+     },
+     "out_events": {
+      "type": "integer"
+     },
+     "e01": {
+      "type": "integer"
+     },
+     "e03": {
+      "type": "integer"
+     },
+     "e04": {
+      "type": "integer"
+     },
+     "e05": {
+      "type": "integer"
+     },
+     "over_batt_min": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "d",
+     "cov",
+     "load_kwh",
+     "pv_kwh",
+     "pv_per_kwp",
+     "pv_expected_per_kwp",
+     "grid_kwh",
+     "export_kwh",
+     "soc_min",
+     "soc_mean",
+     "temp_max",
+     "temp_mean",
+     "vbat_min",
+     "soh",
+     "imb_p95",
+     "anomaly",
+     "out_min",
+     "out_events",
+     "e01",
+     "e03",
+     "e04",
+     "e05",
+     "over_batt_min"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "device_id",
+  "rows"
+ ],
+ "additionalProperties": true,
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/daily.schema.json"
+}

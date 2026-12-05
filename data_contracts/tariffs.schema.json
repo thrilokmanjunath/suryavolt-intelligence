@@ -1,0 +1,51 @@
+{
+ "type": "object",
+ "properties": {
+  "energy_rs_per_kwh": {
+   "type": "number"
+  },
+  "surcharge_rs_per_kwh": {
+   "type": "number"
+  },
+  "fixed_rs_per_kw_month": {
+   "type": "number"
+  },
+  "solar_fixed_rebate_rs_per_kw": {
+   "type": "number"
+  },
+  "export_rs_per_kwh_no_subsidy": {
+   "type": "number"
+  },
+  "export_rs_per_kwh_subsidy": {
+   "type": "array"
+  },
+  "gruha_jyothi_cap_units": {
+   "type": "number"
+  },
+  "subsidy": {
+   "type": "object"
+  },
+  "sources": {
+   "type": "array",
+   "minItems": 3
+  },
+  "excluded": {
+   "type": "array"
+  }
+ },
+ "required": [
+  "energy_rs_per_kwh",
+  "surcharge_rs_per_kwh",
+  "fixed_rs_per_kw_month",
+  "solar_fixed_rebate_rs_per_kw",
+  "export_rs_per_kwh_no_subsidy",
+  "export_rs_per_kwh_subsidy",
+  "gruha_jyothi_cap_units",
+  "subsidy",
+  "sources",
+  "excluded"
+ ],
+ "additionalProperties": true,
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/tariffs.schema.json"
+}

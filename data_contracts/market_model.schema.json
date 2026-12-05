@@ -1,0 +1,23 @@
+{
+ "type": "object",
+ "properties": {
+  "indicators": {
+   "type": "array",
+   "minItems": 4
+  },
+  "method": {
+   "type": "string"
+  },
+  "sensitivity_runs": {
+   "type": "integer"
+  }
+ },
+ "required": [
+  "indicators",
+  "method",
+  "sensitivity_runs"
+ ],
+ "additionalProperties": true,
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/market_model.schema.json"
+}

@@ -1,0 +1,34 @@
+{
+ "type": "object",
+ "properties": {
+  "solar": {
+   "type": "object"
+  },
+  "anomaly": {
+   "type": "object"
+  },
+  "archetypes": {
+   "type": "object"
+  },
+  "degradation": {
+   "type": "object"
+  },
+  "outages": {
+   "type": "object"
+  },
+  "reference_yield_kwh_per_kwp": {
+   "type": "number"
+  }
+ },
+ "required": [
+  "solar",
+  "anomaly",
+  "archetypes",
+  "degradation",
+  "outages",
+  "reference_yield_kwh_per_kwp"
+ ],
+ "additionalProperties": true,
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/models.schema.json"
+}

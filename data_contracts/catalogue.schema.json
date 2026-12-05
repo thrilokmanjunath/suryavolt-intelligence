@@ -1,0 +1,88 @@
+{
+ "type": "array",
+ "minItems": 26,
+ "items": {
+  "type": "object",
+  "properties": {
+   "sku": {
+    "type": "string"
+   },
+   "category": {
+    "enum": [
+     "home_ups",
+     "solar_hybrid",
+     "grid_tie_solar",
+     "battery",
+     "solar_kit",
+     "service"
+    ]
+   },
+   "product_name": {
+    "type": "string"
+   },
+   "rated_va": {
+    "type": "number"
+   },
+   "rated_w": {
+    "type": "number"
+   },
+   "system_voltage_v": {
+    "type": "number"
+   },
+   "max_pv_wp": {
+    "type": "number"
+   },
+   "usable_kwh": {
+    "type": "number"
+   },
+   "price_inr": {
+    "type": "number"
+   },
+   "wave_type": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "solar_input": {
+    "type": "boolean"
+   },
+   "smart_app": {
+    "type": "boolean"
+   },
+   "description": {
+    "type": "string"
+   },
+   "chemistry": {
+    "enum": [
+     "lead_acid",
+     "lfp",
+     null
+    ]
+   },
+   "residential": {
+    "type": "boolean"
+   }
+  },
+  "required": [
+   "sku",
+   "category",
+   "product_name",
+   "rated_va",
+   "rated_w",
+   "system_voltage_v",
+   "max_pv_wp",
+   "usable_kwh",
+   "price_inr",
+   "wave_type",
+   "solar_input",
+   "smart_app",
+   "description",
+   "chemistry",
+   "residential"
+  ],
+  "additionalProperties": true
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/catalogue.schema.json"
+}

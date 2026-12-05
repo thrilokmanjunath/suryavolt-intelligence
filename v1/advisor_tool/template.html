@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suryavolt: So what should I buy?</title>
+<style>
+  :root { --ink:#1d2433; --mut:#5b6475; --line:#e3e6ec; --bg:#f7f8fa; --ok:#13795b; --okbg:#e7f5ef; --warn:#9a5b00; --warnbg:#fff4e0; --bad:#b42318; --acc:#1f4fd1; }
+  :root { color-scheme:light; }
+  * { box-sizing:border-box; min-width:0; }
+  body { overflow-x:clip; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:18px 20px 8px; max-width:1200px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--mut); margin:0; }
+  main { max-width:1200px; margin:auto; padding:8px 20px 40px; display:grid; grid-template-columns:340px 1fr; gap:20px; }
+  @media (max-width:900px){ main { grid-template-columns:minmax(0,1fr); padding:8px 12px 30px; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  label { display:block; font-weight:600; margin:10px 0 3px; font-size:14px; }
+  .hint { font-weight:400; color:var(--mut); font-size:12.5px; }
+  input, select { width:100%; padding:8px 9px; border:1px solid #c9ced8; border-radius:7px; font:inherit; background:#fff; }
+  input[type=checkbox]{ width:auto; margin-right:6px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.03em; padding:1px 6px; border-radius:4px; margin-left:6px; vertical-align:1px; }
+  .m { background:#e8efff; color:#1f4fd1; } .s { background:#f1f1f1; color:#555; }
+  .demos button { margin:4px 6px 0 0; padding:7px 10px; border:1px solid #c9ced8; border-radius:7px; background:#fff; cursor:pointer; font:inherit; font-size:13px; }
+  .demos button.on { border-color:var(--acc); color:var(--acc); font-weight:600; }
+  .rec { border-left:5px solid var(--ok); background:var(--okbg); padding:14px 16px; border-radius:8px; margin-bottom:14px; }
+  .rec.none { border-color:var(--bad); background:#fdecea; }
+  .rec h2 { margin:0 0 4px; font-size:19px; }
+  .kpis { display:flex; flex-wrap:wrap; gap:18px; margin-top:8px; } .kpis div { font-size:13px; color:var(--mut); } .kpis b { display:block; font-size:18px; color:var(--ink); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:8px 7px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--mut); font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  td.n, th.n { text-align:right; white-space:nowrap; }
+  tr.pick td { background:#f2fbf6; } tr.fail td { color:#8a90a0; }
+  .why { font-size:12.5px; color:var(--mut); }
+  .chip { font-size:11.5px; padding:1px 6px; border-radius:10px; white-space:nowrap; }
+  .yes { background:var(--okbg); color:var(--ok); } .no { background:#fdecea; color:var(--bad); } .rev { background:var(--warnbg); color:var(--warn); }
+  .tablewrap { overflow-x:auto; }
+  details { margin-top:14px; } summary { cursor:pointer; font-weight:600; }
+  .err { color:var(--bad); font-size:13px; margin-top:8px; }
+  footer { max-width:1200px; margin:auto; padding:0 20px 30px; color:var(--mut); font-size:12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>So what should I buy?</h1>
+  <p class="sub">Suryavolt showroom advisor. Every option, including buying nothing, in rupees and months. Numbers are calculated, not estimated by AI.</p>
+</header>
+<main>
+  <section class="card" aria-label="Customer inputs">
+    <div class="demos"><b style="font-size:13px">Real households from our fleet:</b><br><span id="demoBtns"></span></div>
+    <label for="area">Area</label><select id="area"></select>
+    <label for="sys">Current Suryavolt system</label><select id="sys"></select>
+    <div class="row2">
+      <div><label for="units">Units on bill / month <span class="tag s">SCENARIO</span></label><input id="units" type="number" min="0" step="1"></div>
+      <div><label for="kw">Sanctioned load (kW) <span class="tag s">SCENARIO</span></label><input id="kw" type="number" min="1" max="20" step="1"></div>
+    </div>
+    <label for="gj">Gruha Jyothi free units / month <span class="tag s">SCENARIO</span><br><span class="hint">0 if not a beneficiary. Printed on the BESCOM bill.</span></label>
+    <input id="gj" type="number" min="0" max="200" step="1">
+    <label for="crit">Must never switch off (watts) <span class="tag s">SCENARIO</span><br><span class="hint">Fridge 150, fan 75, light 10, TV 100, router 15, 1.5-ton AC 1500</span></label>
+    <input id="crit" type="number" min="0" step="10">
+    <div class="row2">
+      <div><label for="budget">Budget (Rs) <span class="tag s">SCENARIO</span></label><input id="budget" type="number" min="0" step="1000"></div>
+      <div><label for="roof">Free roof (kWp) <span class="tag s">SCENARIO</span><br><span class="hint">~ 100 sq ft per kWp</span></label><input id="roof" type="number" min="0" max="10" step="1"></div>
+    </div>
+    <label><input id="subok" type="checkbox">Subsidy eligibility confirmed <span class="hint">(PM Surya Ghar)</span></label>
+    <details><summary>Measured from the unit's telemetry</summary>
+      <div class="row2">
+        <div><label for="peak">Peak load on backup (W) <span class="tag m">MEASURED</span></label><input id="peak" type="number" min="0"></div>
+        <div><label for="circ">Backed-up use (kWh/mo) <span class="tag m">MEASURED</span></label><input id="circ" type="number" min="0"></div>
+      </div>
+      <div class="row2">
+        <div><label for="dshare">Daytime share of use <span class="tag m">MEASURED</span></label><input id="dshare" type="number" min="0" max="1" step="0.01"></div>
+        <div><label for="need">Backup needed (min) <span class="tag m">MEASURED</span><br><span class="hint">90% of this area's cuts are shorter</span></label><input id="need" type="number" min="0"></div>
+      </div>
+      <label for="shut">Cuts that ended in low-battery shutdown (%) <span class="tag m">MEASURED</span> <span class="hint">(blank = model does not report faults)</span></label><input id="shut" type="number" min="0" max="100" step="1">
+      <label for="soh">Battery health % <span class="tag m">MEASURED</span> <span class="hint">(LFP only; blank = unknown)</span></label><input id="soh" type="number" min="0" max="100" step="0.1">
+    </details>
+    <div id="err" class="err" role="alert"></div>
+  </section>
+  <section aria-label="Result">
+    <div id="rec" class="rec"></div>
+    <div class="card tablewrap">
+      <table><thead><tr><th>Option</th><th class="n">Pay now</th><th class="n">Bill / month</th><th class="n">Pays back</th><th class="n">10-yr cost</th><th class="n">Backup</th><th>Fits?</th></tr></thead>
+      <tbody id="tbody"></tbody></table>
+    </div>
+    <details class="card"><summary>How these numbers are calculated (and what is assumed)</summary><div id="assume" class="why"></div></details>
+  </section>
+</main>
+<footer>Prices: Suryavolt catalogue (incl. GST, excl. subsidy); installation for batteries and inverters is not included and needs a quote. Tariff and policy sources are listed under "How these numbers are calculated". A salesperson reviews every recommendation before quoting; expensive purchases need customer sign-off.</footer>
+<script>/*__ENGINE__*/</script>
+<script>
+const D = /*__DATA__*/;
+const E = SilentFleetEngine.make(D);
+const $ = (id) => document.getElementById(id);
+const rs = (x) => (x < 0 ? "-Rs " : "Rs ") + Math.abs(Math.round(x)).toLocaleString("en-IN");
+const SYSTEMS = {};
+for (const p of D.catalogue) if (["home_ups","solar_hybrid","grid_tie_solar"].includes(p.category)) SYSTEMS[p.sku] = p;
+
+function fillSelects() {
+  $("area").innerHTML = D.areas.map(a => `<option>${a.area}</option>`).join("");
+  $("sys").innerHTML = Object.keys(D.demos).map(k => `<option value="demo:${k}">${k}: ${D.demos[k].existing.model} (${D.demos[k].existing.battery_capacity_ah} Ah)</option>`).join("");
+  $("demoBtns").innerHTML = Object.keys(D.demos).map(k => `<button data-k="${k}">${k} · ${D.demos[k].area}</button>`).join("");
+  document.querySelectorAll(".demos button").forEach(b => b.onclick = () => loadDemo(b.dataset.k));
+}
+function areaNeed(area) {
+  const d = D.area_outage_minutes[area] || {}; const arr = [];
+  for (const [m, c] of Object.entries(d)) for (let i = 0; i < c; i++) arr.push(+m);
+  arr.sort((a,b)=>a-b); return arr.length ? arr[Math.min(arr.length-1, Math.floor(0.9*(arr.length-1)))] : 60;
+}
+let current = null;
+function loadDemo(k) {
+  const c = JSON.parse(JSON.stringify(D.demos[k])); current = c;
+  document.querySelectorAll(".demos button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  $("area").value = c.area; $("sys").value = "demo:" + k;
+  $("units").value = c.monthly_units; $("kw").value = c.sanctioned_kw; $("gj").value = c.gj_entitlement;
+  $("crit").value = c.critical_load_w; $("budget").value = c.budget; $("roof").value = c.roof_kwp;
+  $("subok").checked = !!c.subsidy_confirmed; $("peak").value = c.measured_peak_w; $("circ").value = c.circuit_kwh_month;
+  $("dshare").value = c.daytime_load_share; $("need").value = c.backup_minutes_needed; $("shut").value = c.outage_shutdown_share === null ? "" : Math.round(100*c.outage_shutdown_share); $("soh").value = c.existing.soh_pct ?? "";
+  run();
+}
+function readInputs() {
+  const num = (id, lo, hi) => { const v = parseFloat($(id).value); if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`Check "${$(id).labels[0].childNodes[0].textContent.trim()}": enter a number between ${lo} and ${hi}.`); return v; };
+  const c = JSON.parse(JSON.stringify(current));
+  c.area = $("area").value; c.monthly_units = num("units", 0, 5000); c.sanctioned_kw = num("kw", 1, 50);
+  c.gj_entitlement = num("gj", 0, 200); c.critical_load_w = num("crit", 0, 20000); c.budget = num("budget", 0, 1e7);
+  c.roof_kwp = num("roof", 0, 50); c.subsidy_confirmed = $("subok").checked; c.measured_peak_w = num("peak", 0, 20000);
+  c.circuit_kwh_month = num("circ", 0, 5000); c.daytime_load_share = num("dshare", 0, 1); c.backup_minutes_needed = num("need", 0, 1440);
+  const soh = $("soh").value === "" ? null : num("soh", 1, 100); c.existing.soh_pct = soh;
+  c.outage_shutdown_share = $("shut").value === "" ? null : num("shut", 0, 100) / 100;
+  return c;
+}
+function pb(o) { if (o.kind === "nothing") return "-"; if (o.payback_months === null) return "never"; if (o.payback_months > 240) return "> 20 yrs"; return Math.round(o.payback_months) + " mo"; }
+function run() {
+  $("err").textContent = "";
+  let c; try { c = readInputs(); } catch (e) { $("err").textContent = e.message; return; }
+  if (c.area !== current.area) c.backup_minutes_needed = areaNeed(c.area);
+  const r = E.evaluate(c, D.area_outage_minutes[c.area] || {});
+  const best = r.options.find(o => o.name === r.recommended);
+  const nothing = r.options[0];
+  $("rec").className = "rec" + (best ? "" : " none");
+  $("rec").innerHTML = best
+    ? `<div class="why">Recommended</div><h2>${best.name}</h2><div>${r.why}</div>
+       <div class="kpis"><div>Pay now<b>${rs(best.upfront)}</b></div><div>Bill / month<b>${rs(best.monthly_bill)}</b><span class="why">today ${rs(r.base_bill)}</span></div>
+       <div>10-year cost<b>${rs(best.cost_10y)}</b><span class="why">vs ${rs(nothing.cost_10y)} doing nothing</span></div>
+       <div>Backup for must-run<b>${best.backup_hours === null ? "-" : best.backup_hours + " h"}</b><span class="why">covers ${Math.round(100*best.outage_coverage)}% of cuts here</span></div></div>
+       ${r.stretch_option ? `<div class="why" style="margin-top:8px">Over budget but worth discussing: <b>${r.stretch_option}</b></div>` : ""}`
+    : `<h2>Nothing fits both needs within this budget</h2><div>${r.why}</div>`;
+  $("tbody").innerHTML = r.options.map(o => {
+    const fit = !o.power_ok ? `<span class="chip no">overloads (${Math.round(c.measured_peak_w > c.critical_load_w && o.kind !== "config" && o.kind !== "inverter" && o.kind !== "hybrid" ? c.measured_peak_w : c.critical_load_w)} W)</span>`
+      : !o.backup_ok ? `<span class="chip no">backup too short</span>` : !o.budget_ok ? `<span class="chip rev">over budget</span>` : o.needs_subsidy && !c.subsidy_confirmed ? `<span class="chip rev">if eligible</span>` : `<span class="chip yes">yes</span>`;
+    return `<tr class="${o.name === r.recommended ? "pick" : (o.meets_needs ? "" : "fail")}"><td><b>${o.name}</b><div class="why">${o.notes}${o.human_review ? ` <span class="chip rev">${o.human_review}</span>` : ""}</div></td>
+      <td class="n">${rs(o.upfront)}</td><td class="n">${rs(o.monthly_bill)}</td><td class="n">${pb(o)}</td><td class="n">${rs(o.cost_10y)}</td>
+      <td class="n">${o.backup_hours === null ? "-" : o.backup_hours + " h"}</td><td>${fit}</td></tr>`; }).join("");
+}
+function assumptions() {
+  const T = D.tariff;
+  $("assume").innerHTML = `<ul>
+  <li><b>Bill</b> = units x (Rs ${T.energy_rs_per_kwh} energy + Rs ${T.surcharge_rs_per_kwh} surcharge) + Rs ${T.fixed_rs_per_kw_month}/kW fixed (BESCOM domestic, KERC multi-year order, FY 2026-27). ${T.excluded}</li>
+  <li><b>Gruha Jyothi</b>: zero bill up to the free units; above them, pay only the extra units while use stays within ${T.gruha_jyothi_cap_units}; above ${T.gruha_jyothi_cap_units} units the whole bill is payable.</li>
+  <li><b>Solar output</b> = ${D.yield_kwh_per_kwp} kWh per kWp per year, measured on Suryavolt's own grid-tie units in Bengaluru.</li>
+  <li><b>Grid-tie export</b> (net metering) paid at Rs ${T.export_rs_per_kwh_no_subsidy}/kWh, or Rs 2.30-2.93 with PM Surya Ghar subsidy (KERC DSPV order effective 25-Aug-2026, srtpv.bescom.org). Subsidy Rs 30,000/kW for 2 kW, Rs 18,000 for the 3rd, capped at Rs 78,000; only counted when eligibility is confirmed.</li>
+  <li><b>Hybrids never export</b> (no hybrid in the fleet sent power to the grid). Their solar is worth what the home uses in daytime plus what the battery holds. This model is within 11.5% (median) of measured output on 22 working hybrids.</li>
+  <li><b>Backup hours</b> = usable battery kWh x health x ${D.advisor.inverter_efficiency} efficiency / must-run kW. Lead-acid health cannot be measured, so its backup may be shorter.</li>
+  <li><b>Real-world backup check</b>: if more than 5% of this home's measured cuts ended in a low-battery shutdown (fault E03), the current battery is not counted as covering outages, whatever the full-battery calculation says.</li>
+  <li><b>Payback</b> = pay now / monthly saving; "never" if there is no saving. <b>10-year cost</b> = pay now + 120 months of bills, flat tariff, battery replacements not included.</li>
+  <li><b>Honest-money rule</b>: a purchase made only to save money is recommended only if it pays back within ${Math.round(D.advisor.max_payback_months/12)} years and cuts the 10-year cost by 5% or more. Otherwise the answer is to buy nothing.</li></ul>`;
+}
+fillSelects(); assumptions();
+["area","units","kw","gj","crit","budget","roof","subok","peak","circ","dshare","need","soh","shut"].forEach(id => $(id).addEventListener("input", run));
+$("sys").addEventListener("change", () => loadDemo($("sys").value.split(":")[1]));
+loadDemo(Object.keys(D.demos)[0]);
+</script>
+</body>
+</html>

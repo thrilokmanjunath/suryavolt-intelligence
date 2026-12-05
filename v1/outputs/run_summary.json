@@ -1,0 +1,17 @@
+{
+ "devices": 54,
+ "rows_raw": 5658105,
+ "rows_clean": 5650471,
+ "fw1_units": 12,
+ "reference_yield": 1506.048095703125,
+ "calls_total": 29,
+ "calls_p1": 6,
+ "calls_p2": 23,
+ "runtime_s": 26.1,
+ "weights": {
+  "outage_hours_yr": 0.4,
+  "stress_share": 0.25,
+  "mismatch_share": 0.2,
+  "evening_peak_share": 0.15
+ }
+}

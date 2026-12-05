@@ -1,0 +1,13 @@
+{
+ "type": "object",
+ "minProperties": 12,
+ "additionalProperties": {
+  "type": "object",
+  "additionalProperties": {
+   "type": "integer",
+   "minimum": 1
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/area_outage_minutes.schema.json"
+}

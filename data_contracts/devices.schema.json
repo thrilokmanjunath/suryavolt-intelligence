@@ -1,0 +1,466 @@
+{
+ "type": "array",
+ "minItems": 54,
+ "maxItems": 54,
+ "items": {
+  "type": "object",
+  "properties": {
+   "device_id": {
+    "type": "string",
+    "pattern": "^SV-\\d{4}$"
+   },
+   "area": {
+    "type": "string"
+   },
+   "area_type": {
+    "type": "string"
+   },
+   "system_type": {
+    "enum": [
+     "home_ups",
+     "solar_hybrid",
+     "grid_tie_solar"
+    ]
+   },
+   "family": {
+    "type": "string"
+   },
+   "model": {
+    "type": "string"
+   },
+   "sku": {
+    "type": "string"
+   },
+   "rated_w": {
+    "type": "number"
+   },
+   "rated_va": {
+    "type": "number"
+   },
+   "system_voltage_v": {
+    "type": [
+     "number",
+     "null"
+    ]
+   },
+   "battery_chemistry": {
+    "enum": [
+     "lead_acid",
+     "lfp",
+     "none"
+    ]
+   },
+   "battery_capacity_ah": {
+    "type": [
+     "number",
+     "null"
+    ]
+   },
+   "bank_usable_kwh": {
+    "type": [
+     "number",
+     "null"
+    ]
+   },
+   "pv_capacity_wp": {
+    "type": "number"
+   },
+   "max_pv_wp": {
+    "type": [
+     "number",
+     "null"
+    ]
+   },
+   "output_priority": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "charger_priority": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "install_date": {
+    "type": "string"
+   },
+   "battery_install_date": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "battery_age_years": {
+    "type": [
+     "number",
+     "null"
+    ]
+   },
+   "gateway_fw": {
+    "type": "string"
+   },
+   "fw_generation": {
+    "enum": [
+     1,
+     2
+    ]
+   },
+   "app_connected": {
+    "type": "boolean"
+   },
+   "trust": {
+    "type": "object",
+    "properties": {
+     "tti": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "band": {
+      "enum": [
+       "High",
+       "Medium",
+       "Low"
+      ]
+     },
+     "coverage": {
+      "type": "number"
+     },
+     "validity": {
+      "type": "number"
+     },
+     "continuity": {
+      "type": "number"
+     },
+     "integrity": {
+      "type": "number"
+     },
+     "longest_gap_h": {
+      "type": "number"
+     },
+     "clock_rows": {
+      "type": "integer"
+     },
+     "conflicting_duplicates": {
+      "type": "integer"
+     },
+     "invalid_values": {
+      "type": "integer"
+     },
+     "unknown_fault_codes": {
+      "type": "integer"
+     },
+     "notes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "tti",
+     "band",
+     "coverage",
+     "validity",
+     "continuity",
+     "integrity",
+     "longest_gap_h",
+     "clock_rows",
+     "conflicting_duplicates",
+     "invalid_values",
+     "unknown_fault_codes",
+     "notes"
+    ],
+    "additionalProperties": true
+   },
+   "fingerprint": {
+    "type": "object",
+    "properties": {
+     "annual_load_kwh": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "load_mean_w": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "load_p99_w": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "load_p99_ratio": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "daytime_load_share": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "evening_peak_share": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "outage_hours_yr": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "outage_events_yr": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "outage_median_min": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "outage_p90_min": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "outage_shutdown_share": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "soc_at_outage_median": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "soc_at_outage_p10": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "mean_daily_dod_pct": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "deep_discharge_day_share": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "temp_p95_c": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "pv_kwh_yr": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "yield_kwh_per_kwp": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "performance_ratio": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "midday_full_share": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "night_grid_charge_share": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "grid_cycling_share": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "soh_first": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "soh_last": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "soh_slope_pts_per_yr": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "imbalance_p95_mv": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "lead_r_rise": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "overload_readings_total": {
+      "type": "integer"
+     },
+     "overload_on_battery_readings": {
+      "type": "integer"
+     },
+     "e01": {
+      "type": "integer"
+     },
+     "e03": {
+      "type": "integer"
+     },
+     "e04": {
+      "type": "integer"
+     },
+     "e05": {
+      "type": "integer"
+     },
+     "faults_reported": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "annual_load_kwh",
+     "load_mean_w",
+     "load_p99_w",
+     "load_p99_ratio",
+     "daytime_load_share",
+     "evening_peak_share",
+     "outage_hours_yr",
+     "outage_events_yr",
+     "outage_median_min",
+     "outage_p90_min",
+     "outage_shutdown_share",
+     "soc_at_outage_median",
+     "soc_at_outage_p10",
+     "mean_daily_dod_pct",
+     "deep_discharge_day_share",
+     "temp_p95_c",
+     "pv_kwh_yr",
+     "yield_kwh_per_kwp",
+     "performance_ratio",
+     "midday_full_share",
+     "night_grid_charge_share",
+     "grid_cycling_share",
+     "soh_first",
+     "soh_last",
+     "soh_slope_pts_per_yr",
+     "imbalance_p95_mv",
+     "lead_r_rise",
+     "overload_readings_total",
+     "overload_on_battery_readings",
+     "e01",
+     "e03",
+     "e04",
+     "e05",
+     "faults_reported"
+    ],
+    "additionalProperties": true
+   },
+   "archetype": {
+    "type": [
+     "object",
+     "null"
+    ]
+   },
+   "anomaly": {
+    "type": [
+     "object",
+     "null"
+    ]
+   },
+   "open_alerts": {
+    "type": "integer"
+   },
+   "max_severity": {
+    "enum": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "last_valid_observation": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "device_id",
+   "area",
+   "area_type",
+   "system_type",
+   "family",
+   "model",
+   "sku",
+   "rated_w",
+   "rated_va",
+   "system_voltage_v",
+   "battery_chemistry",
+   "battery_capacity_ah",
+   "bank_usable_kwh",
+   "pv_capacity_wp",
+   "max_pv_wp",
+   "output_priority",
+   "charger_priority",
+   "install_date",
+   "battery_install_date",
+   "battery_age_years",
+   "gateway_fw",
+   "fw_generation",
+   "app_connected",
+   "trust",
+   "fingerprint",
+   "archetype",
+   "anomaly",
+   "open_alerts",
+   "max_severity",
+   "last_valid_observation"
+  ],
+  "additionalProperties": false
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/devices.schema.json"
+}

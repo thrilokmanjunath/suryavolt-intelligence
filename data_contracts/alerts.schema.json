@@ -1,0 +1,150 @@
+{
+ "type": "array",
+ "items": {
+  "type": "object",
+  "properties": {
+   "alert_id": {
+    "type": "string"
+   },
+   "device_id": {
+    "type": "string"
+   },
+   "area": {
+    "type": "string"
+   },
+   "family": {
+    "type": "string"
+   },
+   "code": {
+    "type": "string"
+   },
+   "title": {
+    "type": "string"
+   },
+   "category": {
+    "enum": [
+     "Battery",
+     "Overload",
+     "Solar",
+     "Configuration",
+     "Data quality",
+     "Backup"
+    ]
+   },
+   "severity": {
+    "enum": [
+     1,
+     2,
+     3
+    ]
+   },
+   "status_basis": {
+    "enum": [
+     "confirmed",
+     "suspected"
+    ]
+   },
+   "confidence": {
+    "enum": [
+     "High",
+     "Medium",
+     "Low"
+    ]
+   },
+   "confidence_reason": {
+    "type": "string"
+   },
+   "evidence": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "string"
+      },
+      "kind": {
+       "enum": [
+        "OBSERVED",
+        "CALCULATED",
+        "INFERRED",
+        "ASSUMED",
+        "SCENARIO",
+        "EXTERNAL"
+       ]
+      }
+     },
+     "required": [
+      "label",
+      "value",
+      "kind"
+     ],
+     "additionalProperties": true
+    }
+   },
+   "first_seen": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "last_seen": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "persistence_days": {
+    "type": "integer"
+   },
+   "recommended_action": {
+    "type": "string"
+   },
+   "owner": {
+    "enum": [
+     "Service",
+     "Sales",
+     "Service + Sales",
+     "Data ops"
+    ]
+   },
+   "technician_visit": {
+    "type": "boolean"
+   },
+   "call_script": {
+    "type": "string"
+   },
+   "what_it_is_not": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "alert_id",
+   "device_id",
+   "area",
+   "family",
+   "code",
+   "title",
+   "category",
+   "severity",
+   "status_basis",
+   "confidence",
+   "confidence_reason",
+   "evidence",
+   "first_seen",
+   "last_seen",
+   "persistence_days",
+   "recommended_action",
+   "owner",
+   "technician_visit",
+   "call_script",
+   "what_it_is_not"
+  ],
+  "additionalProperties": false
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "suryavolt/alerts.schema.json"
+}
